@@ -16,6 +16,7 @@ import { catalogoEscenarios, catalogoAudiosInterfaz } from "./datos.js";
 import { AgenteQLearning, BaselineHeuristico } from "./ia_models.js";
 import { GestorAudio } from "./audio.js";
 import { MotorCelebracion, ControladorTutorialAnimado } from "./animaciones.js";
+import { ControladorMascota } from "./mascota.js";
 
 class PictoSecuenciasApp {
   constructor() {
@@ -50,8 +51,10 @@ class PictoSecuenciasApp {
     // Motores visuales
     this.celebracion = new MotorCelebracion(document.getElementById("canvas-celebracion"));
     this.tutorial = new ControladorTutorialAnimado(this.audioMotor);
+    this.mascota = new ControladorMascota();
 
     this._enlazarElementos();
+    this.mascota.registrarImagenes(Array.from(document.querySelectorAll(".mascota-sprite")));
     this._enlazarEventosGlobales();
     this._iniciarBucleInactividad();
     this._inicializar();
@@ -296,17 +299,22 @@ class PictoSecuenciasApp {
 
     if (nuevoEstado === ESTADOS.PORTADA) {
       this.audioMotor.detener();
+      this.mascota.establecerEstado("saludo", { reiniciar: true });
     } else if (nuevoEstado === ESTADOS.BIENVENIDA) {
       this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.bienvenida);
+      this.mascota.establecerEstado("saludo", { reiniciar: true });
     } else if (nuevoEstado === ESTADOS.TUTORIAL) {
       this.audioMotor.detener();
+      this.mascota.establecerEstado("idle");
       this.tutorial.iniciar();
     } else if (nuevoEstado === ESTADOS.SELECCION_TEMATICA) {
       this.audioMotor.detener();
+      this.mascota.establecerEstado("idle");
       this.claveTematicaSeleccionada = null;
       this._renderizarTematicas();
     } else if (nuevoEstado === ESTADOS.JUEGO) {
       this.reiniciarTableroTurno();
+      this.mascota.establecerEstado("idle");
       this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.turno);
     } else if (nuevoEstado === ESTADOS.VICTORIA) {
       this.retosCompletadosEnTematica = Math.max(
@@ -314,11 +322,13 @@ class PictoSecuenciasApp {
         this.indiceEscenarioActual + 1
       );
       this._renderizarVictoria();
+      this.mascota.establecerEstado("celebrar", { reiniciar: true });
       const escenario = this.obtenerEscenarioActivo();
       this.audioMotor.reproducir("oraciones", escenario.audio_oracion);
       this.celebracion.lanzarConfetiBreve();
     } else if (nuevoEstado === ESTADOS.COMPLETADO_FINAL) {
       this._renderizarCelebracionFinal();
+      this.mascota.establecerEstado("celebrar", { reiniciar: true });
       this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.felicitacion_final);
       this.celebracion.iniciarFestejoFinal();
     }
@@ -468,6 +478,7 @@ class PictoSecuenciasApp {
 
     this._renderizarTablero();
     this._mostrarModalPista();
+    this.mascota.establecerEstado("apoyo", { reiniciar: true });
     this.audioMotor.reproducir("pistas", pista.audio_pregunta);
     return true;
   }
@@ -495,6 +506,9 @@ class PictoSecuenciasApp {
     this.modalPista.classList.add("oculto");
     if (reiniciarTiempo) {
       this.tiempoUltimaInteraccion = performance.now();
+      if (this.estadoActual === ESTADOS.JUEGO) {
+        this.mascota.establecerEstado("idle");
+      }
     }
   }
 
@@ -544,6 +558,7 @@ class PictoSecuenciasApp {
     if (casillaDestino !== this.indiceCasillaActiva) {
       this.intentosFallidosCasilla += 1;
       this._sacudirCasilla(casillaDestino);
+      this.mascota.establecerEstado("apoyo", { temporalMs: 1800, estadoRetorno: "idle", reiniciar: true });
       const accion = this.consultarAccionTutor(false);
       this.aplicarIntervencionPedagogica(accion);
       return false;
@@ -561,6 +576,7 @@ class PictoSecuenciasApp {
       this.tarjetaDistractoraBloqueada = null;
 
       this._renderizarTablero();
+      this.mascota.establecerEstado("celebrar", { temporalMs: 1300, estadoRetorno: "idle", reiniciar: true });
 
       if (this.indiceCasillaActiva >= 3) {
         window.setTimeout(() => {
@@ -573,6 +589,7 @@ class PictoSecuenciasApp {
     } else {
       this.intentosFallidosCasilla += 1;
       this._sacudirCasilla(casillaDestino);
+      this.mascota.establecerEstado("apoyo", { temporalMs: 1800, estadoRetorno: "idle", reiniciar: true });
       const accion = this.consultarAccionTutor(false);
       this.aplicarIntervencionPedagogica(accion);
       return false;

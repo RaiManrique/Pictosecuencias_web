@@ -61,6 +61,10 @@
           <span class="portada-chip">KALLPA PLAY AI</span>
         </div>
 
+        <div class="mascota-portada-wrap">
+          <img src="./assets/mascota/frames/saludo_0.png" alt="Mascota de PictoSecuencias saludando" class="mascota-sprite mascota-portada" />
+        </div>
+
         <h1 id="titulo-portada" class="portada-titulo">
           Picto<span>Secuencias</span>
         </h1>
@@ -104,13 +108,17 @@
           KALLPA PLAY AI · COMUNICACIÓN AUMENTATIVA Y ALTERNATIVA
         </div>
 
-        <h1 id="titulo-bienvenida" class="titulo-hero anim-entrada" style="--retardo: 0.18s">
-          ¡Bienvenido a <span>PictoSecuencias</span>!
-        </h1>
-
-        <p class="subtitulo-hero anim-entrada" style="--retardo: 0.32s">
-          Hoy aprenderemos a formar oraciones paso a paso usando pictogramas
-        </p>
+        <div class="bienvenida-hero-fila anim-entrada" style="--retardo: 0.14s">
+          <img src="./assets/mascota/frames/saludo_0.png" alt="Mascota de PictoSecuencias dando la bienvenida" class="mascota-sprite mascota-bienvenida" />
+          <div class="bienvenida-hero-textos">
+            <h1 id="titulo-bienvenida" class="titulo-hero">
+              ¡Bienvenido a <span>PictoSecuencias</span>!
+            </h1>
+            <p class="subtitulo-hero">
+              Hoy aprenderemos a formar oraciones paso a paso usando pictogramas
+            </p>
+          </div>
+        </div>
 
         <!-- Fórmula visual animada: Sujeto -> Acción -> Complemento -->
         <div class="formula-animada" aria-label="Estructura de la oración: Sujeto, Acción y Complemento">
@@ -319,11 +327,14 @@
     <section id="vista-juego" class="vista" aria-labelledby="titulo-turno">
       <div class="tablero-juego-panel">
         <div class="cabecera-juego">
-          <div class="cabecera-juego-info">
-            <h2 id="titulo-turno" class="titulo-turno">Tu Turno | Reto 1 de 5</h2>
-            <p class="instruccion-juego">
-              Arrastra la tarjeta correcta a cada casilla o tócala para escuchar su pronunciación
-            </p>
+          <div class="cabecera-juego-superior">
+            <img src="./assets/mascota/frames/idle_0.png" alt="Mascota acompañando el reto" class="mascota-sprite mascota-juego" />
+            <div class="cabecera-juego-info">
+              <h2 id="titulo-turno" class="titulo-turno">Tu Turno | Reto 1 de 5</h2>
+              <p class="instruccion-juego">
+                Arrastra la tarjeta correcta a cada casilla o tócala para escuchar su pronunciación
+              </p>
+            </div>
           </div>
 
           <div class="cabecera-juego-controles">
@@ -374,6 +385,7 @@
       </div>
 
       <div class="panel-victoria">
+        <img src="./assets/mascota/frames/celebrar_3.png" alt="Mascota celebrando" class="mascota-sprite mascota-victoria" />
         <div class="badge-victoria">¡MUY BIEN! ORACIÓN COMPLETADA</div>
         <p id="texto-oracion-completada" class="oracion-completada">"El caballo come pasto"</p>
 
@@ -401,16 +413,9 @@
     <!-- =================================================================== -->
     <section id="vista-completado-final" class="vista" aria-labelledby="titulo-final">
       <div class="panel-celebracion-final">
-        <div class="emblema-trofeo" aria-hidden="true">
-          <div class="destello-estrellas"></div>
-          <svg viewBox="0 0 120 120" class="svg-trofeo">
-            <circle cx="60" cy="60" r="54" fill="#dcfce7" stroke="#166534" stroke-width="4" />
-            <path d="M38 34h44v20c0 14-9.5 24-22 24s-22-10-22-24V34z" fill="#facc15" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" />
-            <path d="M38 40H26c0 12 5 19 14 20M82 40h12c0 12-5 19-14 20" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
-            <rect x="53" y="78" width="14" height="12" fill="#eab308" stroke="#0f172a" stroke-width="3" />
-            <rect x="40" y="90" width="40" height="10" rx="4" fill="#166534" stroke="#0f172a" stroke-width="3" />
-            <polygon points="60,41 63.5,50 73,50.5 65.5,56.5 68,66 60,60.5 52,66 54.5,56.5 47,50.5 56.5,50" fill="#ffffff" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
-          </svg>
+        <div class="emblema-trofeo emblema-mascota-final">
+          <div class="destello-estrellas" aria-hidden="true"></div>
+          <img src="./assets/mascota/frames/celebrar_3.png" alt="Mascota festejando el fin del juego" class="mascota-sprite mascota-final" />
         </div>
 
         <span class="cinta-logro">¡MISIÓN CUMPLIDA!</span>
@@ -449,8 +454,13 @@
   <!-- ======================================================================= -->
   <div id="modal-pista" class="modal-capa oculto" role="dialog" aria-modal="true" aria-labelledby="modal-pista-cabecera">
     <div class="modal-caja">
-      <div id="modal-pista-cabecera" class="modal-cabecera">PISTA NIVEL 2: APOYO VISUAL CAA</div>
-      <p id="modal-pista-pregunta" class="modal-pregunta">¿Quién realiza la acción?</p>
+      <div class="modal-cabecera-con-mascota">
+        <img src="./assets/mascota/frames/apoyo_3.png" alt="Mascota ofreciendo ayuda" class="mascota-sprite mascota-pista" />
+        <div>
+          <div id="modal-pista-cabecera" class="modal-cabecera">PISTA NIVEL 2: APOYO VISUAL CAA</div>
+          <p id="modal-pista-pregunta" class="modal-pregunta">¿Quién realiza la acción?</p>
+        </div>
+      </div>
 
       <!-- Nivel 1: guía verbal/auditiva -->
       <div id="modal-pista-nivel1" class="modal-caja-audio oculto">
