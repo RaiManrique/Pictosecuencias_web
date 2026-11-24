@@ -317,45 +317,47 @@
     <!-- 4. TABLERO DE JUEGO (1 SOLO JUGADOR, FIEL AL DISEÑO ORIGINAL)       -->
     <!-- =================================================================== -->
     <section id="vista-juego" class="vista" aria-labelledby="titulo-turno">
-      <div class="cabecera-juego">
-        <div class="cabecera-juego-info">
-          <h2 id="titulo-turno" class="titulo-turno">Tu Turno | Reto 1 de 5</h2>
-          <p class="instruccion-juego">
-            Arrastra la tarjeta correcta a cada casilla o tócala para escuchar su pronunciación
-          </p>
+      <div class="tablero-juego-panel">
+        <div class="cabecera-juego">
+          <div class="cabecera-juego-info">
+            <h2 id="titulo-turno" class="titulo-turno">Tu Turno | Reto 1 de 5</h2>
+            <p class="instruccion-juego">
+              Arrastra la tarjeta correcta a cada casilla o tócala para escuchar su pronunciación
+            </p>
+          </div>
+
+          <div class="cabecera-juego-controles">
+            <button id="btn-modo-agente" class="badge-agente badge-qlearning" type="button" title="Cambiar modelo de Tutor IA (tecla M)">
+              Tutor IA: Q-Learning Adaptativo
+            </button>
+            <button id="btn-altavoz" class="btn-audio-turno" type="button" aria-label="Repetir audio del turno">
+              AUDIO
+            </button>
+          </div>
         </div>
 
-        <div class="cabecera-juego-controles">
-          <button id="btn-modo-agente" class="badge-agente badge-qlearning" type="button" title="Cambiar modelo de Tutor IA (tecla M)">
-            Tutor IA: Q-Learning Adaptativo
-          </button>
-          <button id="btn-altavoz" class="btn-audio-turno" type="button" aria-label="Repetir audio del turno">
-            AUDIO
-          </button>
-        </div>
-      </div>
-
-      <!-- 1. Casillas receptoras superiores (Sujeto -> Acción -> Complemento) -->
-      <div class="zona-casillas" id="zona-casillas" aria-label="Casillas de la oración">
-        <!-- Renderizado dinámicamente -->
-      </div>
-
-      <hr class="divisor-tablero" />
-
-      <div class="encabezado-bandeja">
-        <span>TARJETAS DISPONIBLES (Arrastra a la casilla o toca para escuchar):</span>
-      </div>
-
-      <!-- 2. Bandeja inferior de tarjetas + botón lateral de AYUDA -->
-      <div class="zona-bandeja-contenedor">
-        <div class="zona-opciones" id="zona-opciones" aria-label="Tarjetas disponibles">
+        <!-- 1. Casillas receptoras superiores (Sujeto -> Acción -> Complemento) -->
+        <div class="zona-casillas" id="zona-casillas" aria-label="Casillas de la oración">
           <!-- Renderizado dinámicamente -->
         </div>
 
-        <div class="zona-ayuda">
-          <button id="btn-ayuda" class="btn-ayuda" type="button" aria-label="Solicitar pista de ayuda">
-            AYUDA
-          </button>
+        <hr class="divisor-tablero" />
+
+        <div class="encabezado-bandeja">
+          <span>TARJETAS DISPONIBLES (Arrastra a la casilla o toca para escuchar):</span>
+        </div>
+
+        <!-- 2. Bandeja inferior de tarjetas + botón lateral de AYUDA -->
+        <div class="zona-bandeja-contenedor">
+          <div class="zona-opciones" id="zona-opciones" aria-label="Tarjetas disponibles">
+            <!-- Renderizado dinámicamente -->
+          </div>
+
+          <div class="zona-ayuda">
+            <button id="btn-ayuda" class="btn-ayuda" type="button" aria-label="Solicitar pista de ayuda">
+              AYUDA
+            </button>
+          </div>
         </div>
       </div>
     </section>

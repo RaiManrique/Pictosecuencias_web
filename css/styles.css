@@ -1222,20 +1222,44 @@ body {
 }
 
 /* ==========================================================================
-   4. TABLERO DE JUEGO (1 JUGADOR, FIEL A dibujar_pantalla_juego)
+   4. TABLERO DE JUEGO (1 JUGADOR, CENTRADO Y FIEL AL DISEÑO ORIGINAL)
    ========================================================================== */
-.cabecera-juego {
-  display: flex;
+#vista-juego {
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: clamp(14px, 2.5vw, 24px);
+}
+
+.tablero-juego-panel {
+  margin: auto;
+  width: 100%;
+  max-width: 960px;
+  background: var(--color-superficie);
+  border: 3px solid var(--color-borde);
+  border-radius: var(--radio-panel);
+  padding: clamp(16px, 3vw, 30px) clamp(14px, 3vw, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+.cabecera-juego {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  margin-bottom: clamp(14px, 2.5vw, 22px);
+}
+
+.cabecera-juego-info {
+  max-width: 720px;
 }
 
 .titulo-turno {
   margin: 0;
-  font-size: clamp(1.2rem, 2.8vw, 1.8rem);
+  font-size: clamp(1.25rem, 2.8vw, 1.85rem);
   font-weight: 800;
   color: var(--color-primario);
 }
@@ -1249,6 +1273,7 @@ body {
 .cabecera-juego-controles {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   flex-wrap: wrap;
 }
@@ -1394,12 +1419,16 @@ body {
 }
 
 .divisor-tablero {
+  width: 100%;
+  max-width: 780px;
   border: 0;
   border-top: 2px solid #e2e8f0;
-  margin: clamp(14px, 2.6vw, 26px) 0 10px;
+  margin: clamp(14px, 2.4vw, 22px) auto 10px;
 }
 
 .encabezado-bandeja {
+  width: 100%;
+  text-align: center;
   font-size: clamp(0.78rem, 1.6vw, 0.96rem);
   font-weight: 800;
   color: var(--color-texto-secundario);
@@ -1407,6 +1436,7 @@ body {
 }
 
 .zona-bandeja-contenedor {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1946,12 +1976,12 @@ body {
 
   .cabecera-juego {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
   }
 
   .cabecera-juego-controles {
     width: 100%;
-    justify-content: space-between;
+    justify-content: center;
   }
 
   .acciones-tutorial {
