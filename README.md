@@ -1,30 +1,30 @@
 # PictoSecuencias Web — Kallpa Play AI
 
-Versión web responsiva (y compatible con modo **Pantalla Completa / PWA**) de **PictoSecuencias**, trasladada íntegramente desde el proyecto original en Pygame manteniendo su paleta accesible WCAG AAA, sus 3 temáticas (15 retos), todos sus pictogramas, todos sus audios MP3 y sus modelos de Inteligencia Artificial (**Q-Learning Adaptativo** con `modelo_q_entrenado.json` y **Baseline Heurístico**).
+**PictoSecuencias** es una aplicación web responsiva de Comunicación Aumentativa y Alternativa (CAA) asistida por Inteligencia Artificial, diseñada para ayudar a personas con discapacidad intelectual leve a moderada y dificultades en la comunicación a aprender a estructurar oraciones cotidianas de forma visual, auditiva e interactiva.
 
-## Novedades de esta versión web
-1. **Animación de bienvenida inicial:** Presenta *"¡Bienvenido a PictoSecuencias! Hoy aprenderemos a formar oraciones"* con animación de la estructura `SUJETO → ACCIÓN → COMPLEMENTO` y detalles clave.
-2. **Animación tutorial del juego:** Demostración visual animada en 3 pasos (*1. Escucha*, *2. Arrastra en orden*, *3. Usa la Ayuda*) antes de entrar al juego.
-3. **Modo 1 solo jugador:** Flujo simplificado directo a la selección de temática y retos individuales.
-4. **Animación de celebración final:** Confeti, fuegos artificiales y trofeo animado con el mensaje *"¡Felicidades, completaste el juego! ¡Eres realmente increíble!"* al completar la temática o finalizar la partida.
-5. **Responsivo para móvil, tablet y PC + Pantalla completa:** Soporte nativo táctil (*drag & drop* con Pointer Events), botón de pantalla completa y `manifest.webmanifest`.
+## ¿Qué hace el programa?
 
-## Cómo ejecutarlo localmente
+El juego guía al participante paso a paso para construir oraciones bajo la estructura sintáctica canónica:
 
-Desde esta carpeta (`pictosecuencias_web`), levanta un servidor estático simple con Python (no requiere instalar nada adicional):
+**Sujeto (¿Quién?) → Acción (¿Qué hace?) → Complemento (¿Qué / Dónde / Con qué?)**
 
-```bash
-cd pictosecuencias_web
-python3 -m http.server 8000
-```
+### Flujo de la experiencia
+1. **Pantalla de presentación inicial:** Introduce el juego y prepara la activación del audio en dispositivos móviles y de escritorio.
+2. **Bienvenida animada:** Presenta la estructura visual de la oración (`Sujeto → Acción → Complemento`) acompañada de locución de voz.
+3. **Tutorial interactivo animado:** Muestra en 3 pasos cómo escuchar las tarjetas, arrastrarlas en orden a las casillas numeradas y utilizar el botón de ayuda.
+4. **Selección de temática:** Permite elegir entre 3 conjuntos cotidianos (5 retos cada uno, 15 oraciones en total):
+   - **Animales de Granja**
+   - **Rutinas Diarias**
+   - **Aseo Personal**
+5. **Tablero de juego adaptativo (1 jugador):**
+   - Interacción táctil y con ratón (*drag & drop* o selección directa).
+   - Retroalimentación auditiva inmediata al tocar cada pictograma y al completar la oración.
+   - **Tutor Inteligente (Q-Learning y Baseline Heurístico):** Evalúa errores e inactividad en tiempo real para ofrecer pistas progresivas sin emitir penalizaciones:
+     - *Nivel 1:* Orientación verbal (pregunta guía y audio).
+     - *Nivel 2:* Apoyo visual CAA (pregunta, audio y pictograma universal de ayuda).
+     - *Nivel 3:* Reducción cognitiva (apoyo visual y atenuación de una tarjeta distractora).
+6. **Celebración al completar:** Refuerzo visual animado con confeti, fuegos artificiales y felicitación al terminar los retos.
 
-Luego abre en tu navegador:
-- En tu PC: `http://localhost:8000`
-- En tu celular (conectado al mismo Wi-Fi): `http://<IP_DE_TU_PC>:8000`
-
-*(Importante: abrirlo mediante servidor HTTP y no con doble clic `file://`, para que el navegador permita cargar los módulos ES y el archivo `data/modelo_q_entrenado.json`.)*
-
-## Atajos útiles
-- Botón **Pantalla completa** en la barra superior (funciona en PC y navegadores móviles compatibles).
-- Botón **Tutor IA** (o tecla `M` en PC) para alternar entre **Q-Learning Adaptativo** y **Baseline Heurístico**.
-- Tecla `ESC` para cerrar la pista modal o volver a la selección de temáticas.
+## Accesibilidad y compatibilidad
+- Diseño responsivo adaptable a celulares, tablets y computadoras, con soporte para **modo Pantalla Completa** y configuración PWA.
+- Paleta de alto contraste (WCAG AAA), tipografía clara y un número acotado de elementos por pantalla para evitar la sobrecarga cognitiva.
