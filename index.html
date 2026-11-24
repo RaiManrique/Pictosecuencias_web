@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>PictoSecuencias - Kallpa Play AI</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/upc.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Lienzo de partículas para confeti y fuegos artificiales (60 FPS) -->
+  <canvas id="canvas-celebracion" aria-hidden="true"></canvas>
+
+  <!-- Barra superior persistente de controles globales (accesible en móvil y PC) -->
+  <header class="barra-global" role="banner">
+    <div class="barra-global-izq">
+      <img src="./assets/upc.png" alt="Logo UPC" class="logo-barra" />
+      <div class="marca-texto">
+        <span class="marca-titulo">PictoSecuencias</span>
+        <span class="marca-subtitulo">Kallpa Play AI</span>
+      </div>
+    </div>
+
+    <div class="barra-global-der">
+      <button id="btn-nav-inicio" class="btn-icono oculto" type="button" title="Volver al inicio" aria-label="Volver al inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+        <span class="btn-icono-texto">Inicio</span>
+      </button>
+
+      <button id="btn-nav-tutorial" class="btn-icono oculto" type="button" title="Ver tutorial" aria-label="Ver tutorial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><polygon points="10,8.5 16,12 10,15.5" fill="currentColor"/></svg>
+        <span class="btn-icono-texto">Tutorial</span>
+      </button>
+
+      <button id="btn-silencio" class="btn-icono" type="button" title="Activar o silenciar sonido" aria-label="Activar o silenciar sonido" aria-pressed="false">
+        <svg id="icono-sonido-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <svg id="icono-sonido-off" class="oculto" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="btn-icono-texto">Sonido</span>
+      </button>
+
+      <button id="btn-pantalla-completa" class="btn-icono btn-icono-destacado" type="button" title="Pantalla completa" aria-label="Activar pantalla completa">
+        <svg id="icono-fs-entrar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg id="icono-fs-salir" class="oculto" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-icono-texto" id="texto-fs">Pantalla completa</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenedor-principal" class="contenedor-principal" role="main">
+    <!-- =================================================================== -->
+    <!-- 0. PANTALLA DE PRESENTACIÓN INICIAL (PORTADA + BOTÓN INICIAR)       -->
+    <!-- =================================================================== -->
+    <section id="vista-portada" class="vista vista-activa" aria-labelledby="titulo-portada">
+      <div class="panel-portada">
+        <div class="portada-logo-wrap">
+          <img src="./assets/upc.png" alt="Logo Universidad Peruana de Ciencias Aplicadas" class="portada-logo" />
+          <span class="portada-chip">KALLPA PLAY AI</span>
+        </div>
+
+        <h1 id="titulo-portada" class="portada-titulo">
+          Picto<span>Secuencias</span>
+        </h1>
+
+        <p class="portada-subtitulo">
+          Juego educativo inclusivo asistido por Inteligencia Artificial para aprender a formar oraciones con pictogramas.
+        </p>
+
+        <div class="portada-temas-preview" aria-hidden="true">
+          <div class="portada-mini-card">
+            <img src="./assets/pictogramas/Animales de granja.jpg" alt="" />
+            <span>Granja</span>
+          </div>
+          <div class="portada-mini-card">
+            <img src="./assets/pictogramas/Rutinas diarias.jpg" alt="" />
+            <span>Rutinas</span>
+          </div>
+          <div class="portada-mini-card">
+            <img src="./assets/pictogramas/Aseo personal.jpg" alt="" />
+            <span>Aseo</span>
+          </div>
+        </div>
+
+        <div class="portada-accion">
+          <button id="btn-iniciar-portada" class="btn btn-exito btn-iniciar-hero" type="button">
+            INICIAR
+          </button>
+          <p class="portada-nota-audio">
+            Al tocar Iniciar se activará el audio y comenzará la presentación
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 1. PANTALLA DE BIENVENIDA ANIMADA (PICTOGRAMAS + VOZ)               -->
+    <!-- =================================================================== -->
+    <section id="vista-bienvenida" class="vista" aria-labelledby="titulo-bienvenida">
+      <div class="panel-bienvenida">
+        <div class="etiqueta-superior anim-entrada" style="--retardo: 0.05s">
+          KALLPA PLAY AI · COMUNICACIÓN AUMENTATIVA Y ALTERNATIVA
+        </div>
+
+        <h1 id="titulo-bienvenida" class="titulo-hero anim-entrada" style="--retardo: 0.18s">
+          ¡Bienvenido a <span>PictoSecuencias</span>!
+        </h1>
+
+        <p class="subtitulo-hero anim-entrada" style="--retardo: 0.32s">
+          Hoy aprenderemos a formar oraciones paso a paso usando pictogramas
+        </p>
+
+        <!-- Fórmula visual animada: Sujeto -> Acción -> Complemento -->
+        <div class="formula-animada" aria-label="Estructura de la oración: Sujeto, Acción y Complemento">
+          <div class="tarjeta-formula anim-pop" style="--retardo: 0.48s">
+            <span class="numero-paso">1</span>
+            <img src="./assets/pictogramas/Sujeto.png" alt="Sujeto" />
+            <strong>SUJETO</strong>
+            <small>¿Quién lo hace?</small>
+          </div>
+
+          <div class="flecha-formula anim-pop" style="--retardo: 0.62s" aria-hidden="true">
+            <svg viewBox="0 0 36 24"><line x1="2" y1="12" x2="26" y2="12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><polygon points="34,12 22,5 22,19" fill="currentColor"/></svg>
+          </div>
+
+          <div class="tarjeta-formula anim-pop" style="--retardo: 0.74s">
+            <span class="numero-paso">2</span>
+            <img src="./assets/pictogramas/Accion.png" alt="Acción" />
+            <strong>ACCIÓN</strong>
+            <small>¿Qué está haciendo?</small>
+          </div>
+
+          <div class="flecha-formula anim-pop" style="--retardo: 0.88s" aria-hidden="true">
+            <svg viewBox="0 0 36 24"><line x1="2" y1="12" x2="26" y2="12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><polygon points="34,12 22,5 22,19" fill="currentColor"/></svg>
+          </div>
+
+          <div class="tarjeta-formula anim-pop" style="--retardo: 1.0s">
+            <span class="numero-paso">3</span>
+            <img src="./assets/pictogramas/Complemento.png" alt="Complemento" />
+            <strong>COMPLEMENTO</strong>
+            <small>¿Qué, dónde o con qué?</small>
+          </div>
+        </div>
+
+        <!-- Detalles claros de aprendizaje -->
+        <div class="detalles-bienvenida anim-entrada" style="--retardo: 1.12s">
+          <div class="detalle-item">
+            <span class="detalle-icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <strong>Audio en cada tarjeta</strong>
+              <span>Escucha cada palabra y la oración completa al terminar.</span>
+            </div>
+          </div>
+          <div class="detalle-item">
+            <span class="detalle-icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 11V6a1.5 1.5 0 0 1 3 0v4m0-1a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v4.5a5.5 5.5 0 0 1-5.5 5.5h-1.8a5.5 5.5 0 0 1-4.8-2.8L5 14a1.5 1.5 0 0 1 2.4-1.8L9 14v-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <strong>Fácil con el dedo o ratón</strong>
+              <span>Arrastra las tarjetas en orden a cada casilla numerada.</span>
+            </div>
+          </div>
+          <div class="detalle-item">
+            <span class="detalle-icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.5 9.5a2.6 2.6 0 1 1 4.2 2c-.9.7-1.7 1.2-1.7 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg>
+            </span>
+            <div>
+              <strong>Tutor IA sin penalizaciones</strong>
+              <span>Si necesitas apoyo, recibirás pistas adaptadas a tu ritmo.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="acciones-bienvenida anim-entrada" style="--retardo: 1.25s">
+          <button id="btn-audio-bienvenida" class="btn btn-secundario" type="button">
+            ESCUCHAR DE NUEVO
+          </button>
+          <button id="btn-ir-tutorial" class="btn btn-exito btn-grande" type="button">
+            IR AL TUTORIAL
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. ANIMACIÓN TUTORIAL INTERACTIVA DEL JUEGO                         -->
+    <!-- =================================================================== -->
+    <section id="vista-tutorial" class="vista" aria-labelledby="titulo-tutorial">
+      <div class="encabezado-vista">
+        <div>
+          <h2 id="titulo-tutorial" class="titulo-vista">¿Cómo se juega?</h2>
+          <p class="subtitulo-vista">Observa esta demostración rápida antes de empezar tu aventura</p>
+        </div>
+        <div class="pasos-indicador" role="tablist" aria-label="Pasos del tutorial">
+          <button class="paso-pill activo" data-paso="0" type="button">1. Escucha</button>
+          <button class="paso-pill" data-paso="1" type="button">2. Arrastra en orden</button>
+          <button class="paso-pill" data-paso="2" type="button">3. Usa la Ayuda</button>
+        </div>
+      </div>
+
+      <div class="panel-tutorial">
+        <!-- Escenario animado simulando el tablero real -->
+        <div id="escenario-tutorial" class="escenario-tutorial" aria-live="polite">
+          <div class="tut-casillas">
+            <div class="tut-casilla" id="tut-slot-0">
+              <span class="tut-num">1</span>
+              <div class="tut-contenido-colocado"></div>
+              <span class="tut-etiqueta">SUJETO (¿Quién?)</span>
+            </div>
+            <div class="tut-flecha" aria-hidden="true">→</div>
+            <div class="tut-casilla" id="tut-slot-1">
+              <span class="tut-num">2</span>
+              <div class="tut-contenido-colocado"></div>
+              <span class="tut-etiqueta">ACCIÓN (¿Qué hace?)</span>
+            </div>
+            <div class="tut-flecha" aria-hidden="true">→</div>
+            <div class="tut-casilla" id="tut-slot-2">
+              <span class="tut-num">3</span>
+              <div class="tut-contenido-colocado"></div>
+              <span class="tut-etiqueta">COMPLEMENTO (¿Qué?)</span>
+            </div>
+          </div>
+
+          <div class="tut-linea-oracion" id="tut-oracion-preview">
+            Arma la oración: <strong>"El caballo come pasto"</strong>
+          </div>
+
+          <div class="tut-zona-inferior">
+            <div class="tut-bandeja">
+              <div class="tut-tarjeta" id="tut-card-pasto">
+                <img src="./assets/pictogramas/Pasto.jpg" alt="Pasto" />
+                <span>PASTO</span>
+              </div>
+              <div class="tut-tarjeta" id="tut-card-caballo">
+                <img src="./assets/pictogramas/Caballo.jpg" alt="Caballo" />
+                <span>CABALLO</span>
+                <div class="tut-ondas" id="tut-ondas" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="tut-burbuja-voz" id="tut-burbuja">"Caballo"</div>
+              </div>
+              <div class="tut-tarjeta" id="tut-card-come">
+                <img src="./assets/pictogramas/Comer.jpg" alt="Come" />
+                <span>COME</span>
+              </div>
+            </div>
+
+            <div class="tut-btn-ayuda" id="tut-btn-ayuda">AYUDA</div>
+          </div>
+
+          <!-- Mini modal de ejemplo para el Paso 3 -->
+          <div class="tut-pista-demo" id="tut-pista-demo" aria-hidden="true">
+            <div class="tut-pista-cabecera">PISTA ADAPTATIVA DEL TUTOR IA</div>
+            <p class="tut-pista-pregunta">¿Quién realiza la acción?</p>
+            <img src="./assets/pictogramas/Sujeto.png" alt="Pictograma guía Sujeto" />
+          </div>
+
+          <!-- Tarjeta flotante animada durante la demostración de arrastre -->
+          <div class="tut-tarjeta-fantasma" id="tut-fantasma" aria-hidden="true">
+            <img id="tut-fantasma-img" src="./assets/pictogramas/Caballo.jpg" alt="" />
+            <span id="tut-fantasma-txt">CABALLO</span>
+          </div>
+
+          <!-- Mano/puntero vectorial animado -->
+          <div class="tut-cursor-mano" id="tut-cursor" aria-hidden="true">
+            <svg viewBox="0 0 36 36">
+              <circle cx="15" cy="11" r="10" class="cursor-halo" />
+              <path d="M14 17V8.5a2 2 0 1 1 4 0v6.5m0-1.5a2 2 0 1 1 4 0v2.5m0-1a2 2 0 1 1 4 0v5.5a7.5 7.5 0 0 1-7.5 7.5h-2.5a7.5 7.5 0 0 1-6.6-4l-2.6-4.7a2 2 0 0 1 3.3-2.2L14 21v-4z" fill="#ffffff" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Explicación textual del paso activo -->
+        <div class="tut-explicacion">
+          <span class="tut-badge-paso" id="tut-badge-paso">PASO 1 DE 3</span>
+          <h3 id="tut-titulo-paso">Toca una tarjeta para escuchar su pronunciación</h3>
+          <p id="tut-desc-paso">
+            Al tocar cualquier pictograma, el programa dirá la palabra en voz alta para que la reconozcas fácilmente.
+          </p>
+          <div class="tut-barra-progreso">
+            <div class="tut-barra-relleno" id="tut-barra-relleno"></div>
+          </div>
+        </div>
+
+        <div class="acciones-tutorial">
+          <button id="btn-tutorial-repetir" class="btn btn-secundario" type="button">
+            REPETIR TUTORIAL
+          </button>
+          <button id="btn-tutorial-jugar" class="btn btn-exito btn-grande" type="button">
+            ¡COMENZAR A JUGAR!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. SELECCIÓN DE TEMÁTICA (MODO 1 JUGADOR, 2 PASOS COMO EL ORIGINAL) -->
+    <!-- =================================================================== -->
+    <section id="vista-tematicas" class="vista" aria-labelledby="titulo-tematicas">
+      <div class="encabezado-vista">
+        <div>
+          <h2 id="titulo-tematicas" class="titulo-vista">Elige un Conjunto de Pictogramas</h2>
+          <p class="subtitulo-vista">Toca una temática para escuchar su descripción y luego vuelve a tocar para jugar</p>
+        </div>
+      </div>
+
+      <div id="grid-tematicas" class="grid-tematicas" role="list">
+        <!-- Generado dinámicamente desde catalogoEscenarios -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. TABLERO DE JUEGO (1 SOLO JUGADOR, FIEL AL DISEÑO ORIGINAL)       -->
+    <!-- =================================================================== -->
+    <section id="vista-juego" class="vista" aria-labelledby="titulo-turno">
+      <div class="cabecera-juego">
+        <div class="cabecera-juego-info">
+          <h2 id="titulo-turno" class="titulo-turno">Tu Turno | Reto 1 de 5</h2>
+          <p class="instruccion-juego">
+            Arrastra la tarjeta correcta a cada casilla o tócala para escuchar su pronunciación
+          </p>
+        </div>
+
+        <div class="cabecera-juego-controles">
+          <button id="btn-modo-agente" class="badge-agente badge-qlearning" type="button" title="Cambiar modelo de Tutor IA (tecla M)">
+            Tutor IA: Q-Learning Adaptativo
+          </button>
+          <button id="btn-altavoz" class="btn-audio-turno" type="button" aria-label="Repetir audio del turno">
+            AUDIO
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Casillas receptoras superiores (Sujeto -> Acción -> Complemento) -->
+      <div class="zona-casillas" id="zona-casillas" aria-label="Casillas de la oración">
+        <!-- Renderizado dinámicamente -->
+      </div>
+
+      <hr class="divisor-tablero" />
+
+      <div class="encabezado-bandeja">
+        <span>TARJETAS DISPONIBLES (Arrastra a la casilla o toca para escuchar):</span>
+      </div>
+
+      <!-- 2. Bandeja inferior de tarjetas + botón lateral de AYUDA -->
+      <div class="zona-bandeja-contenedor">
+        <div class="zona-opciones" id="zona-opciones" aria-label="Tarjetas disponibles">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <div class="zona-ayuda">
+          <button id="btn-ayuda" class="btn-ayuda" type="button" aria-label="Solicitar pista de ayuda">
+            AYUDA
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. PANTALLA DE VICTORIA DE ORACIÓN (RETO COMPLETADO)                -->
+    <!-- =================================================================== -->
+    <section id="vista-victoria" class="vista" aria-labelledby="titulo-victoria">
+      <div class="encabezado-vista">
+        <div>
+          <h2 id="titulo-victoria" class="titulo-vista">¡Objetivo Completado!</h2>
+          <p class="subtitulo-vista">Excelente trabajo en Kallpa Play AI</p>
+        </div>
+      </div>
+
+      <div class="panel-victoria">
+        <div class="badge-victoria">¡MUY BIEN! ORACIÓN COMPLETADA</div>
+        <p id="texto-oracion-completada" class="oracion-completada">"El caballo come pasto"</p>
+
+        <div id="hilera-victoria" class="hilera-victoria">
+          <!-- 3 pictogramas completados -->
+        </div>
+
+        <button id="btn-repetir-oracion" class="btn btn-secundario btn-sm" type="button">
+          ESCUCHAR ORACIÓN DE NUEVO
+        </button>
+
+        <div class="acciones-victoria">
+          <button id="btn-siguiente-reto" class="btn btn-primario btn-grande" type="button">
+            SIGUIENTE RETO
+          </button>
+          <button id="btn-finalizar-juego" class="btn btn-exito btn-grande" type="button">
+            FINALIZAR JUEGO
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. GRAN ANIMACIÓN AL COMPLETAR EL JUEGO                             -->
+    <!-- =================================================================== -->
+    <section id="vista-completado-final" class="vista" aria-labelledby="titulo-final">
+      <div class="panel-celebracion-final">
+        <div class="emblema-trofeo" aria-hidden="true">
+          <div class="destello-estrellas"></div>
+          <svg viewBox="0 0 120 120" class="svg-trofeo">
+            <circle cx="60" cy="60" r="54" fill="#dcfce7" stroke="#166534" stroke-width="4" />
+            <path d="M38 34h44v20c0 14-9.5 24-22 24s-22-10-22-24V34z" fill="#facc15" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" />
+            <path d="M38 40H26c0 12 5 19 14 20M82 40h12c0 12-5 19-14 20" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+            <rect x="53" y="78" width="14" height="12" fill="#eab308" stroke="#0f172a" stroke-width="3" />
+            <rect x="40" y="90" width="40" height="10" rx="4" fill="#166534" stroke="#0f172a" stroke-width="3" />
+            <polygon points="60,41 63.5,50 73,50.5 65.5,56.5 68,66 60,60.5 52,66 54.5,56.5 47,50.5 56.5,50" fill="#ffffff" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <span class="cinta-logro">¡MISIÓN CUMPLIDA!</span>
+        <h2 id="titulo-final" class="titulo-celebracion-final">
+          ¡Felicidades, completaste el juego!
+        </h2>
+        <p class="subtitulo-celebracion-final">
+          ¡Eres realmente increíble!
+        </p>
+
+        <p id="resumen-final-tematica" class="resumen-final-tematica">
+          Completaste las oraciones de Animales de Granja con éxito.
+        </p>
+
+        <div id="galeria-final-pictogramas" class="galeria-final-pictogramas">
+          <!-- Mini pictogramas animados de la temática completada -->
+        </div>
+
+        <div class="acciones-celebracion-final">
+          <button id="btn-audio-final" class="btn btn-secundario" type="button">
+            ESCUCHAR FELICITACIÓN
+          </button>
+          <button id="btn-otra-tematica" class="btn btn-primario btn-grande" type="button">
+            ELEGIR OTRA TEMÁTICA
+          </button>
+          <button id="btn-volver-inicio-final" class="btn btn-exito" type="button">
+            VOLVER AL INICIO
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL DE PISTA ADAPTATIVA MULTIMODAL (NIVEL 1, NIVEL 2 Y NIVEL 3)       -->
+  <!-- ======================================================================= -->
+  <div id="modal-pista" class="modal-capa oculto" role="dialog" aria-modal="true" aria-labelledby="modal-pista-cabecera">
+    <div class="modal-caja">
+      <div id="modal-pista-cabecera" class="modal-cabecera">PISTA NIVEL 2: APOYO VISUAL CAA</div>
+      <p id="modal-pista-pregunta" class="modal-pregunta">¿Quién realiza la acción?</p>
+
+      <!-- Nivel 1: guía verbal/auditiva -->
+      <div id="modal-pista-nivel1" class="modal-caja-audio oculto">
+        Escucha atentamente la pregunta y piensa en la respuesta.
+      </div>
+
+      <!-- Nivel 2 y 3: pictograma universal CAA -->
+      <div id="modal-pista-visual" class="modal-tarjeta-ayuda oculto">
+        <img id="modal-pista-img" src="" alt="" />
+        <span id="modal-pista-etiqueta"></span>
+      </div>
+
+      <!-- Aviso exclusivo de Nivel 3 -->
+      <div id="modal-pista-aviso-n3" class="modal-aviso-n3 oculto">
+        ¡Se atenuó 1 opción distractora en la bandeja para facilitarte la elección!
+      </div>
+
+      <div class="modal-acciones">
+        <button id="btn-repetir-pista" class="btn btn-secundario btn-sm" type="button">
+          ESCUCHAR PISTA
+        </button>
+        <button id="btn-cerrar-pista" class="btn btn-primario" type="button">
+          ENTENDIDO
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "PictoSecuencias - Kallpa Play AI",
+  "short_name": "PictoSecuencias",
+  "description": "Juego educativo accesible asistido por IA para formar oraciones con pictogramas (Sujeto + Acción + Complemento).",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./assets/upc.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
