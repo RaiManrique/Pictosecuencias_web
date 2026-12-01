@@ -81,6 +81,7 @@ class PictoSecuenciasApp {
       [ESTADOS.JUEGO]: document.getElementById("vista-juego"),
       [ESTADOS.VICTORIA]: document.getElementById("vista-victoria"),
       [ESTADOS.COMPLETADO_FINAL]: document.getElementById("vista-completado-final"),
+      [ESTADOS.FINALIZADO_PARCIAL]: document.getElementById("vista-finalizado-parcial"),
     };
 
     // Pantalla inicial de video introductorio
@@ -109,6 +110,7 @@ class PictoSecuenciasApp {
       juego: document.getElementById("mascota-slot-juego"),
       victoria: document.getElementById("mascota-slot-victoria"),
       final: document.getElementById("mascota-slot-final"),
+      parcial: document.getElementById("mascota-slot-parcial"),
       pista: document.getElementById("mascota-slot-pista"),
     };
     this.selectorMascotas = document.getElementById("selector-mascotas");
@@ -126,7 +128,6 @@ class PictoSecuenciasApp {
     // Tablero de juego
     this.tableroJuegoPanel = document.querySelector(".tablero-juego-panel");
     this.tituloTurno = document.getElementById("titulo-turno");
-    this.btnModoAgente = document.getElementById("btn-modo-agente");
     this.btnAltavoz = document.getElementById("btn-altavoz");
     this.zonaCasillas = document.getElementById("zona-casillas");
     this.zonaOpciones = document.getElementById("zona-opciones");
@@ -146,10 +147,17 @@ class PictoSecuenciasApp {
     this.metricaAutonomos = document.getElementById("metrica-autonomos");
     this.metricaPistas = document.getElementById("metrica-pistas");
     this.metricaAdaptaciones = document.getElementById("metrica-adaptaciones");
-    this.btnReiniciarIaLocal = document.getElementById("btn-reiniciar-ia-local");
     this.btnAudioFinal = document.getElementById("btn-audio-final");
     this.btnOtraTematica = document.getElementById("btn-otra-tematica");
     this.btnVolverInicioFinal = document.getElementById("btn-volver-inicio-final");
+
+    // Finalización anticipada (sin completar todos los retos)
+    this.resumenParcialTematica = document.getElementById("resumen-parcial-tematica");
+    this.parcialAutonomos = document.getElementById("parcial-autonomos");
+    this.parcialPistas = document.getElementById("parcial-pistas");
+    this.btnParcialContinuar = document.getElementById("btn-parcial-continuar");
+    this.btnParcialOtraTematica = document.getElementById("btn-parcial-otra-tematica");
+    this.btnParcialInicio = document.getElementById("btn-parcial-inicio");
 
     // Modal pista adaptativa
     this.modalPista = document.getElementById("modal-pista");
@@ -209,7 +217,6 @@ class PictoSecuenciasApp {
     });
 
     // Controles del tablero
-    this.btnModoAgente.addEventListener("click", () => this.alternarModoAgente());
     this.btnAltavoz.addEventListener("click", () => this.repetirAudioTurno());
     this.btnAyuda.addEventListener("click", () => this.solicitarAyudaManual());
 
@@ -231,7 +238,13 @@ class PictoSecuenciasApp {
     });
 
     this.btnFinalizarJuego.addEventListener("click", () => {
-      this.cambiarEstado(ESTADOS.COMPLETADO_FINAL);
+      const conjunto = catalogoEscenarios[this.claveTematicaActual];
+      const totalRetos = conjunto ? conjunto.lista_escenarios.length : 0;
+      if (this.retosCompletadosEnTematica >= totalRetos) {
+        this.cambiarEstado(ESTADOS.COMPLETADO_FINAL);
+      } else {
+        this.cambiarEstado(ESTADOS.FINALIZADO_PARCIAL);
+      }
     });
 
     // Celebración final
@@ -247,13 +260,22 @@ class PictoSecuenciasApp {
       this.cambiarEstado(ESTADOS.PORTADA);
     });
 
-    if (this.btnReiniciarIaLocal) {
-      this.btnReiniciarIaLocal.addEventListener("click", () => {
-        this.agenteQLearning.reiniciarAprendizajeLocal();
-        this._actualizarMetricasFinales();
-        this.mascota.mostrarDialogo("¡Listo! Aprendizaje local restablecido.", 2400);
-      });
-    }
+    // Finalización anticipada
+    this.btnParcialContinuar.addEventListener("click", () => {
+      const conjunto = catalogoEscenarios[this.claveTematicaActual];
+      if (conjunto && this.indiceEscenarioActual < conjunto.lista_escenarios.length - 1) {
+        this.indiceEscenarioActual += 1;
+      }
+      this.cambiarEstado(ESTADOS.JUEGO);
+    });
+
+    this.btnParcialOtraTematica.addEventListener("click", () => {
+      this.cambiarEstado(ESTADOS.SELECCION_TEMATICA);
+    });
+
+    this.btnParcialInicio.addEventListener("click", () => {
+      this.cambiarEstado(ESTADOS.PORTADA);
+    });
 
     // Modal de pista
     this.btnRepetirPista.addEventListener("click", () => {
@@ -264,7 +286,7 @@ class PictoSecuenciasApp {
 
     this.btnCerrarPista.addEventListener("click", () => this.cerrarPista());
 
-    // Atajos de teclado (fiel a main.py: M cambia agente, ESC cierra intro, pista o vuelve a temáticas)
+    // Atajos de teclado (ESC cierra intro, pista o vuelve a temáticas)
     document.addEventListener("keydown", (evento) => {
       if (evento.key === "Escape") {
         if (!this.introCerrada) {
@@ -276,10 +298,6 @@ class PictoSecuenciasApp {
           this.cerrarPista();
         } else if (this.estadoActual === ESTADOS.JUEGO || this.estadoActual === ESTADOS.VICTORIA) {
           this.cambiarEstado(ESTADOS.SELECCION_TEMATICA);
-        }
-      } else if (evento.key === "m" || evento.key === "M") {
-        if (this.estadoActual === ESTADOS.JUEGO) {
-          this.alternarModoAgente();
         }
       }
     });
@@ -446,7 +464,7 @@ class PictoSecuenciasApp {
       this.mascota.establecerEstado("idle", { ocultarBurbuja: true });
       this.tutorial.iniciar();
     } else if (nuevoEstado === ESTADOS.SELECCION_TEMATICA) {
-      this.audioMotor.detener();
+      this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.elegir_tema);
       this.mascota.establecerEstado("idle", { ocultarBurbuja: true });
       this.claveTematicaSeleccionada = null;
       this._renderizarTematicas();
@@ -456,7 +474,7 @@ class PictoSecuenciasApp {
       this.reiniciarTableroTurno();
       this.mascota.montarEn(this.slotsMascota.juego);
       this.mascota.establecerEstado("idle", { ocultarBurbuja: true });
-      this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.turno);
+      this.audioMotor.reproducir("ui", this.obtenerAudioRetoActual());
     } else if (nuevoEstado === ESTADOS.VICTORIA) {
       this.retosCompletadosEnTematica = Math.max(
         this.retosCompletadosEnTematica,
@@ -480,6 +498,13 @@ class PictoSecuenciasApp {
       this.audioMotor.reproducirFanfarria();
       this.audioMotor.reproducirDespuesDe("ui", catalogoAudiosInterfaz.felicitacion_final, 750);
       this.celebracion.iniciarFestejoFinal();
+    } else if (nuevoEstado === ESTADOS.FINALIZADO_PARCIAL) {
+      this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.finalizado_parcial);
+      this._renderizarFinalizadoParcial();
+      this.mascota.montarEn(this.slotsMascota.parcial);
+      this.mascota.establecerEstado("wave", {
+        frase: "¡Nos vemos pronto! Puedes volver cuando quieras a terminar la aventura.",
+      });
     }
   }
 
@@ -588,23 +613,14 @@ class PictoSecuenciasApp {
     this._renderizarTablero();
   }
 
-  alternarModoAgente() {
-    this.modoAgente = this.modoAgente === "qlearning" ? "baseline" : "qlearning";
-    this._actualizarBadgeAgente();
-  }
-
-  _actualizarBadgeAgente() {
-    const esQ = this.modoAgente === "qlearning";
-    this.btnModoAgente.textContent = esQ
-      ? "Tutor IA: Q-Learning Adaptativo"
-      : "Tutor IA: Baseline Heurístico";
-    this.btnModoAgente.classList.toggle("badge-qlearning", esQ);
-    this.btnModoAgente.classList.toggle("badge-baseline", !esQ);
+  obtenerAudioRetoActual() {
+    const lista = catalogoAudiosInterfaz.retos || [];
+    return lista[this.indiceEscenarioActual] || lista[0] || "";
   }
 
   repetirAudioTurno() {
     this.tiempoUltimaInteraccion = performance.now();
-    this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.turno);
+    this.audioMotor.reproducir("ui", this.obtenerAudioRetoActual());
   }
 
   obtenerSegundosInactividad() {
@@ -927,7 +943,6 @@ class PictoSecuenciasApp {
     const totalRetos = conjunto.lista_escenarios.length;
 
     this.tituloTurno.textContent = `Tu Turno | Reto ${numReto} de ${totalRetos}`;
-    this._actualizarBadgeAgente();
 
     // 1. Casillas receptoras superiores
     this.zonaCasillas.innerHTML = "";
@@ -1238,6 +1253,23 @@ class PictoSecuenciasApp {
     });
 
     this._actualizarMetricasFinales();
+  }
+
+  _renderizarFinalizadoParcial() {
+    const conjunto = catalogoEscenarios[this.claveTematicaActual];
+    const total = conjunto ? conjunto.lista_escenarios.length : 5;
+    const completados = Math.max(1, this.retosCompletadosEnTematica);
+
+    if (this.resumenParcialTematica && conjunto) {
+      this.resumenParcialTematica.textContent =
+        `Completaste ${completados} de ${total} historias en "${conjunto.titulo}". Puedes seguir jugando o volver más tarde.`;
+    }
+    if (this.parcialAutonomos) {
+      this.parcialAutonomos.textContent = String(this.aciertosAutonomosSesion);
+    }
+    if (this.parcialPistas) {
+      this.parcialPistas.textContent = String(this.pistasUsadasSesion);
+    }
   }
 
   _actualizarMetricasFinales() {

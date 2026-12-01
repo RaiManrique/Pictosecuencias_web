@@ -8,6 +8,7 @@ export const ESTADOS = Object.freeze({
   JUEGO: "estado_juego",
   VICTORIA: "estado_victoria",
   COMPLETADO_FINAL: "estado_completado_final",
+  FINALIZADO_PARCIAL: "estado_finalizado_parcial",
 });
 
 export const CLAVES_TEMATICAS = ["granja", "rutinas", "aseo"];

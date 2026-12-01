@@ -204,6 +204,7 @@ export class ControladorTutorialAnimado {
     this.audioMotor = audioMotor;
     this.timers = [];
     this.pasoActual = 0;
+    this.tokenPaso = 0;
     this.activo = false;
 
     this.escenario = document.getElementById("escenario-tutorial");
@@ -250,11 +251,14 @@ export class ControladorTutorialAnimado {
 
   detener() {
     this.activo = false;
+    this.tokenPaso += 1;
     this._limpiarTimers();
+    this.audioMotor?.detener();
     this._reiniciarEscena();
   }
 
   irAPaso(indicePaso) {
+    this.tokenPaso += 1;
     this._limpiarTimers();
     this._reiniciarEscena();
     this.pasoActual = indicePaso;
@@ -283,6 +287,16 @@ export class ControladorTutorialAnimado {
   _limpiarTimers() {
     this.timers.forEach((id) => clearTimeout(id));
     this.timers = [];
+  }
+
+  _esperarMs(ms) {
+    return new Promise((resolver) => {
+      this._programar(resolver, ms);
+    });
+  }
+
+  _esPasoVigente(token) {
+    return this.activo && token === this.tokenPaso;
   }
 
   _reiniciarEscena() {
@@ -329,7 +343,8 @@ export class ControladorTutorialAnimado {
     slot.classList.add("completada");
   }
 
-  _ejecutarPaso1Escuchar() {
+  async _ejecutarPaso1Escuchar() {
+    const token = this.tokenPaso;
     this.badgePaso.textContent = "PASO 1 DE 3";
     this.tituloPaso.textContent = "Toca una tarjeta para escuchar su pronunciación";
     this.descPaso.textContent =
@@ -337,32 +352,38 @@ export class ControladorTutorialAnimado {
 
     this.slots[0].classList.add("activa");
 
-    this._programar(() => {
-      this._moverCursorA(this.cards.caballo);
-    }, 250);
+    const audioOk = await this.audioMotor.reproducirHastaFinalizar("ui", "1_tocar_pictograma.mp3");
+    if (!this._esPasoVigente(token)) return;
+    if (!audioOk) await this._esperarMs(1200);
+    if (!this._esPasoVigente(token)) return;
 
-    this._programar(() => {
-      this.cursor.classList.add("presionado");
-      this.cards.caballo.classList.add("resaltada");
-      this.ondas.classList.add("activo");
-      this.burbuja.classList.add("visible");
-      this.audioMotor.reproducir("pictogramas", "pic_caballo.mp3");
-    }, 950);
+    this._moverCursorA(this.cards.caballo);
+    await this._esperarMs(650);
+    if (!this._esPasoVigente(token)) return;
 
-    this._programar(() => {
-      this.cursor.classList.remove("presionado");
-    }, 1500);
+    this.cursor.classList.add("presionado");
+    this.cards.caballo.classList.add("resaltada");
+    this.ondas.classList.add("activo");
+    this.burbuja.classList.add("visible");
 
-    this._programar(() => {
-      this.irAPaso(1);
-    }, 3600);
+    const picOk = await this.audioMotor.reproducirHastaFinalizar("pictogramas", "pic_caballo.mp3");
+    if (!this._esPasoVigente(token)) return;
+    this.cursor.classList.remove("presionado");
+    if (!picOk) await this._esperarMs(1000);
+
+    await this._esperarMs(700);
+    if (!this._esPasoVigente(token)) return;
+    this.irAPaso(1);
   }
 
-  _ejecutarPaso2Arrastrar() {
+  async _ejecutarPaso2Arrastrar() {
+    const token = this.tokenPaso;
     this.badgePaso.textContent = "PASO 2 DE 3";
     this.tituloPaso.textContent = "Arrastra cada tarjeta a su casilla en orden (1 → 2 → 3)";
     this.descPaso.textContent =
       "Primero coloca el SUJETO (¿Quién?), luego la ACCIÓN (¿Qué hace?) y por último el COMPLEMENTO (¿Qué?).";
+
+    const promesaAudio = this.audioMotor.reproducirHastaFinalizar("ui", "2_arrastra_pictograma.mp3");
 
     const secuencia = [
       { card: this.cards.caballo, slotIdx: 0, archivo: "Caballo.jpg", etiqueta: "CABALLO" },
@@ -370,82 +391,96 @@ export class ControladorTutorialAnimado {
       { card: this.cards.pasto, slotIdx: 2, archivo: "Pasto.jpg", etiqueta: "PASTO" },
     ];
 
-    let tiempo = 200;
-    secuencia.forEach((item) => {
-      const tInicio = tiempo;
+    const promesaAnimacion = new Promise((resolver) => {
+      let tiempo = 200;
+      secuencia.forEach((item) => {
+        const tInicio = tiempo;
+
+        this._programar(() => {
+          this.slots[item.slotIdx].classList.add("activa");
+          this._moverCursorA(item.card);
+        }, tInicio);
+
+        this._programar(() => {
+          const origen = this._centroRelativo(item.card);
+          const destino = this._centroRelativo(this.slots[item.slotIdx]);
+
+          this.cursor.classList.add("presionado");
+          item.card.classList.add("usada");
+          this.fantasmaImg.src = rutaPictograma(item.archivo);
+          this.fantasmaTxt.textContent = item.etiqueta;
+          this.fantasma.style.transition = "none";
+          this.fantasma.style.left = `${origen.x}px`;
+          this.fantasma.style.top = `${origen.y}px`;
+          this.fantasma.style.opacity = "1";
+
+          // Forzar reflow para que la transición de arrastre sea suave
+          void this.fantasma.offsetWidth;
+          this.fantasma.style.transition =
+            "left 0.65s cubic-bezier(0.35, 0.05, 0.2, 1), top 0.65s cubic-bezier(0.35, 0.05, 0.2, 1)";
+          this.fantasma.style.left = `${destino.x}px`;
+          this.fantasma.style.top = `${destino.y}px`;
+          this._moverCursorA(this.slots[item.slotIdx]);
+          this.slots[item.slotIdx].classList.add("objetivo-hover");
+        }, tInicio + 650);
+
+        this._programar(() => {
+          this.cursor.classList.remove("presionado");
+          this.fantasma.style.opacity = "0";
+          this._colocarEnSlotDemo(item.slotIdx, item.archivo, item.etiqueta);
+        }, tInicio + 1350);
+
+        tiempo += 1650;
+      });
 
       this._programar(() => {
-        this.slots[item.slotIdx].classList.add("activa");
-        this._moverCursorA(item.card);
-      }, tInicio);
-
-      this._programar(() => {
-        const origen = this._centroRelativo(item.card);
-        const destino = this._centroRelativo(this.slots[item.slotIdx]);
-
-        this.cursor.classList.add("presionado");
-        item.card.classList.add("usada");
-        this.fantasmaImg.src = rutaPictograma(item.archivo);
-        this.fantasmaTxt.textContent = item.etiqueta;
-        this.fantasma.style.transition = "none";
-        this.fantasma.style.left = `${origen.x}px`;
-        this.fantasma.style.top = `${origen.y}px`;
-        this.fantasma.style.opacity = "1";
-
-        // Forzar reflow para que la transición de arrastre sea suave
-        void this.fantasma.offsetWidth;
-        this.fantasma.style.transition =
-          "left 0.65s cubic-bezier(0.35, 0.05, 0.2, 1), top 0.65s cubic-bezier(0.35, 0.05, 0.2, 1)";
-        this.fantasma.style.left = `${destino.x}px`;
-        this.fantasma.style.top = `${destino.y}px`;
-        this._moverCursorA(this.slots[item.slotIdx]);
-        this.slots[item.slotIdx].classList.add("objetivo-hover");
-      }, tInicio + 650);
-
-      this._programar(() => {
-        this.cursor.classList.remove("presionado");
-        this.fantasma.style.opacity = "0";
-        this._colocarEnSlotDemo(item.slotIdx, item.archivo, item.etiqueta);
-      }, tInicio + 1350);
-
-      tiempo += 1650;
+        this.oracionPreview.classList.add("completada");
+        this.oracionPreview.innerHTML = '¡Oración completada! <strong>"El caballo come pasto"</strong>';
+        resolver();
+      }, tiempo + 100);
     });
 
-    this._programar(() => {
-      this.oracionPreview.classList.add("completada");
-      this.oracionPreview.innerHTML = '¡Oración completada! <strong>"El caballo come pasto"</strong>';
-    }, tiempo + 100);
+    await Promise.all([promesaAudio, promesaAnimacion]);
+    if (!this._esPasoVigente(token)) return;
 
-    this._programar(() => {
-      this.irAPaso(2);
-    }, tiempo + 1900);
+    await this._esperarMs(1500);
+    if (!this._esPasoVigente(token)) return;
+    this.irAPaso(2);
   }
 
-  _ejecutarPaso3Ayuda() {
+  async _ejecutarPaso3Ayuda() {
+    const token = this.tokenPaso;
     this.badgePaso.textContent = "PASO 3 DE 3";
     this.tituloPaso.textContent = "Si necesitas apoyo, el Tutor IA te ayudará";
     this.descPaso.textContent =
       "Pulsa el botón naranja AYUDA en cualquier momento. El tutor te dará pistas verbales, visuales o reducirá distractores sin penalizaciones.";
 
+    const promesaAudio = this.audioMotor.reproducirHastaFinalizar("ui", "3_pide_ayuda.mp3");
     this.slots[0].classList.add("activa");
     this.btnAyuda.classList.add("pulsando");
 
-    this._programar(() => {
-      this._moverCursorA(this.btnAyuda);
-    }, 350);
+    const promesaAnimacion = new Promise((resolver) => {
+      this._programar(() => {
+        this._moverCursorA(this.btnAyuda);
+      }, 350);
 
-    this._programar(() => {
-      this.cursor.classList.add("presionado");
-    }, 1050);
+      this._programar(() => {
+        this.cursor.classList.add("presionado");
+      }, 1050);
 
-    this._programar(() => {
-      this.cursor.classList.remove("presionado");
-      this.pistaDemo.classList.add("visible");
-    }, 1350);
+      this._programar(() => {
+        this.cursor.classList.remove("presionado");
+        this.pistaDemo.classList.add("visible");
+        resolver();
+      }, 1350);
+    });
+
+    await Promise.all([promesaAudio, promesaAnimacion]);
+    if (!this._esPasoVigente(token)) return;
 
     // Repetir el ciclo automáticamente para que el usuario pueda verlo las veces que quiera
-    this._programar(() => {
-      this.irAPaso(0);
-    }, 5200);
+    await this._esperarMs(2200);
+    if (!this._esPasoVigente(token)) return;
+    this.irAPaso(0);
   }
 }

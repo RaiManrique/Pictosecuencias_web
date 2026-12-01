@@ -367,11 +367,8 @@
           </div>
 
           <div class="cabecera-juego-controles">
-            <button id="btn-modo-agente" class="badge-agente badge-qlearning" type="button" title="Cambiar modelo de Tutor IA (tecla M)">
-              Tutor IA: Q-Learning Adaptativo
-            </button>
             <button id="btn-altavoz" class="btn-audio-turno" type="button" aria-label="Repetir audio del turno">
-              AUDIO
+              REPETIR AUDIO
             </button>
           </div>
         </div>
@@ -513,10 +510,46 @@
             VOLVER AL INICIO
           </button>
         </div>
+      </div>
+    </section>
 
-        <button id="btn-reiniciar-ia-local" class="btn-texto-sutil" type="button">
-          Restablecer aprendizaje local del Tutor IA
-        </button>
+    <!-- =================================================================== -->
+    <!-- 7. PANTALLA DE FINALIZACIÓN ANTICIPADA (SIN COMPLETAR TODOS LOS RETOS) -->
+    <!-- =================================================================== -->
+    <section id="vista-finalizado-parcial" class="vista" aria-labelledby="titulo-parcial">
+      <div class="panel-finalizado-parcial">
+        <div id="mascota-slot-parcial" class="mascota-svg-slot mascota-slot-parcial"></div>
+
+        <span class="cinta-parcial">SESIÓN FINALIZADA</span>
+        <h2 id="titulo-parcial" class="titulo-parcial">
+          ¡Has terminado por ahora!
+        </h2>
+        <p id="resumen-parcial-tematica" class="resumen-final-tematica">
+          Completaste 1 de 5 retos. Puedes continuar cuando quieras para completar todas las historias.
+        </p>
+
+        <div class="resumen-aprendizaje-local" aria-label="Resumen parcial de la sesión">
+          <div class="metrica-chip">
+            <strong id="parcial-autonomos">0</strong>
+            <span>Aciertos sin pista</span>
+          </div>
+          <div class="metrica-chip">
+            <strong id="parcial-pistas">0</strong>
+            <span>Pistas usadas</span>
+          </div>
+        </div>
+
+        <div class="acciones-finalizado-parcial">
+          <button id="btn-parcial-continuar" class="btn btn-exito btn-grande" type="button">
+            SEGUIR JUGANDO
+          </button>
+          <button id="btn-parcial-otra-tematica" class="btn btn-primario" type="button">
+            ELEGIR OTRA TEMÁTICA
+          </button>
+          <button id="btn-parcial-inicio" class="btn btn-secundario" type="button">
+            VOLVER AL INICIO
+          </button>
+        </div>
       </div>
     </section>
   </main>
