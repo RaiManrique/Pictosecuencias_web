@@ -43,9 +43,18 @@ export class MotorCelebracion {
   lanzarConfetiBreve() {
     this.detener();
     this.modoContinuo = false;
-    this._crearRafagaConfeti(this.ancho * 0.28, this.alto * 0.35, 22);
-    this._crearRafagaConfeti(this.ancho * 0.72, this.alto * 0.35, 22);
+    this._crearRafagaConfeti(this.ancho * 0.2, this.alto * 0.35, 32);
+    this._crearRafagaConfeti(this.ancho * 0.5, this.alto * 0.25, 36);
+    this._crearRafagaConfeti(this.ancho * 0.8, this.alto * 0.35, 32);
+    this._crearFuegoArtificial(this.ancho * 0.28, this.alto * 0.24, 24);
+    this._crearFuegoArtificial(this.ancho * 0.72, this.alto * 0.24, 24);
     this._iniciarBucle();
+
+    window.setTimeout(() => {
+      if (this.modoContinuo) return;
+      this._crearLluviaConfeti(26);
+      this._iniciarBucle();
+    }, 450);
   }
 
   iniciarFestejoFinal() {

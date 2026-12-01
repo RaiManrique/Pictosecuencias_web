@@ -336,4 +336,5 @@ export const catalogoAudiosInterfaz = {
   boton_ayuda: "ui_boton_ayuda.mp3",
   felicitacion_final: "ui_felicitacion_final.mp3",
   turno: "turno_j1.mp3",
+  musicaFondo: "Música Para Juego Educativo.mp3",
 };

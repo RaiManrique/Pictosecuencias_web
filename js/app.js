@@ -124,6 +124,7 @@ class PictoSecuenciasApp {
     this.btnAyuda = document.getElementById("btn-ayuda");
 
     // Victoria de oración
+    this.badgeProgresoVictoria = document.getElementById("badge-progreso-victoria");
     this.textoOracionCompletada = document.getElementById("texto-oracion-completada");
     this.hileraVictoria = document.getElementById("hilera-victoria");
     this.btnRepetirOracion = document.getElementById("btn-repetir-oracion");
@@ -174,8 +175,9 @@ class PictoSecuenciasApp {
     this.btnFullscreen.addEventListener("click", () => this.alternarPantallaCompleta());
     document.addEventListener("fullscreenchange", () => this._actualizarBotonFullscreen());
 
-    // Portada inicial -> inicia animación de pictogramas + voz de presentación
+    // Portada inicial -> activa música de fondo + animación y voz de presentación
     this.btnIniciarPortada.addEventListener("click", () => {
+      this.audioMotor.iniciarMusicaFondo(catalogoAudiosInterfaz.musicaFondo);
       this.cambiarEstado(ESTADOS.BIENVENIDA);
     });
 
@@ -368,7 +370,8 @@ class PictoSecuenciasApp {
         frase: this.mascota.obtenerFrase("victoria"),
       });
       const escenario = this.obtenerEscenarioActivo();
-      this.audioMotor.reproducir("oraciones", escenario.audio_oracion);
+      this.audioMotor.reproducirFanfarria();
+      this.audioMotor.reproducirDespuesDe("oraciones", escenario.audio_oracion, 750);
       this.celebracion.lanzarConfetiBreve();
     } else if (nuevoEstado === ESTADOS.COMPLETADO_FINAL) {
       this._renderizarCelebracionFinal();
@@ -376,7 +379,8 @@ class PictoSecuenciasApp {
       this.mascota.establecerEstado("happy", {
         frase: this.mascota.obtenerFrase("completado_final"),
       });
-      this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.felicitacion_final);
+      this.audioMotor.reproducirFanfarria();
+      this.audioMotor.reproducirDespuesDe("ui", catalogoAudiosInterfaz.felicitacion_final, 750);
       this.celebracion.iniciarFestejoFinal();
     }
   }
@@ -655,6 +659,7 @@ class PictoSecuenciasApp {
         );
       }
       this._sacudirCasilla(casillaDestino);
+      this.audioMotor.reproducirError();
       const accion = this.consultarAccionTutor(false);
       const mostroPista = this.aplicarIntervencionPedagogica(accion);
       if (!mostroPista) {
@@ -696,6 +701,7 @@ class PictoSecuenciasApp {
       }
 
       this._renderizarTablero();
+      this.audioMotor.reproducirAcierto();
       this.mascota.establecerEstado("happy", {
         frase: this.mascota.obtenerFrase("acierto_parcial"),
         temporalMs: 1700,
@@ -722,6 +728,7 @@ class PictoSecuenciasApp {
         );
       }
       this._sacudirCasilla(casillaDestino);
+      this.audioMotor.reproducirError();
       const accion = this.consultarAccionTutor(false);
       const mostroPista = this.aplicarIntervencionPedagogica(accion);
       if (!mostroPista) {
@@ -1019,8 +1026,13 @@ class PictoSecuenciasApp {
   _renderizarVictoria() {
     const escenario = this.obtenerEscenarioActivo();
     const conjunto = catalogoEscenarios[this.claveTematicaActual];
-    const esUltimoReto = this.indiceEscenarioActual >= conjunto.lista_escenarios.length - 1;
+    const totalRetos = conjunto.lista_escenarios.length;
+    const numReto = this.indiceEscenarioActual + 1;
+    const esUltimoReto = this.indiceEscenarioActual >= totalRetos - 1;
 
+    if (this.badgeProgresoVictoria) {
+      this.badgeProgresoVictoria.textContent = `Reto ${numReto} de ${totalRetos} logrado · ${conjunto.titulo}`;
+    }
     this.textoOracionCompletada.textContent = `"${escenario.texto_oracion}"`;
     this.hileraVictoria.innerHTML = "";
 
