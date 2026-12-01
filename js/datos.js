@@ -333,8 +333,10 @@ export const catalogoEscenarios = {
 // Catálogo estructurado de audios de interfaz (modo 1 jugador)
 export const catalogoAudiosInterfaz = {
   bienvenida: "ui_bienvenida.mp3",
+  elegir_tema: "ui_elegir_tema.mp3",
   boton_ayuda: "ui_boton_ayuda.mp3",
   felicitacion_final: "ui_felicitacion_final.mp3",
-  turno: "turno_j1.mp3",
+  finalizado_parcial: "ui_audio_parcial.mp3",
+  retos: ["1_reto.mp3", "2_reto.mp3", "3_reto.mp3", "4_reto.mp3", "5_reto.mp3"],
   musicaFondo: "Música Para Juego Educativo.mp3",
 };
