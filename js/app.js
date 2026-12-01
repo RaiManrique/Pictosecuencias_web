@@ -116,6 +116,7 @@ class PictoSecuenciasApp {
     this.gridTematicas = document.getElementById("grid-tematicas");
 
     // Tablero de juego
+    this.tableroJuegoPanel = document.querySelector(".tablero-juego-panel");
     this.tituloTurno = document.getElementById("titulo-turno");
     this.btnModoAgente = document.getElementById("btn-modo-agente");
     this.btnAltavoz = document.getElementById("btn-altavoz");
@@ -783,6 +784,10 @@ class PictoSecuenciasApp {
     const totalRetos = conjunto.lista_escenarios.length;
 
     this.tituloTurno.textContent = `Tu Turno | Reto ${numReto} de ${totalRetos}`;
+    if (this.tableroJuegoPanel) {
+      this.tableroJuegoPanel.classList.remove("tema-granja", "tema-rutinas", "tema-aseo");
+      this.tableroJuegoPanel.classList.add("tema-con-fondo", `tema-${this.claveTematicaActual}`);
+    }
     this._actualizarBadgeAgente();
 
     // 1. Casillas receptoras superiores
