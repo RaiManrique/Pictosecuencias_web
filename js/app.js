@@ -328,6 +328,12 @@ class PictoSecuenciasApp {
     this.btnNavInicio.classList.toggle("oculto", enPortada);
     this.btnNavTutorial.classList.toggle("oculto", enPortada || enBienvenida || enTutorial);
 
+    // Fondo exterior temático únicamente cuando está en la pantalla de juego
+    document.body.classList.remove("fondo-tema-granja", "fondo-tema-rutinas", "fondo-tema-aseo");
+    if (nuevoEstado === ESTADOS.JUEGO) {
+      document.body.classList.add(`fondo-tema-${this.claveTematicaActual}`);
+    }
+
     window.scrollTo({ top: 0, behavior: "instant" });
 
     if (nuevoEstado === ESTADOS.PORTADA) {
@@ -784,10 +790,6 @@ class PictoSecuenciasApp {
     const totalRetos = conjunto.lista_escenarios.length;
 
     this.tituloTurno.textContent = `Tu Turno | Reto ${numReto} de ${totalRetos}`;
-    if (this.tableroJuegoPanel) {
-      this.tableroJuegoPanel.classList.remove("tema-granja", "tema-rutinas", "tema-aseo");
-      this.tableroJuegoPanel.classList.add("tema-con-fondo", `tema-${this.claveTematicaActual}`);
-    }
     this._actualizarBadgeAgente();
 
     // 1. Casillas receptoras superiores
