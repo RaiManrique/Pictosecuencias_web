@@ -712,12 +712,14 @@ body.fondo-tema-aseo {
   background: var(--color-superficie);
   border: 2px solid var(--color-primario);
   color: var(--color-primario);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
 .detalle-icono svg {
+  display: block;
   width: 20px;
   height: 20px;
 }
@@ -728,7 +730,7 @@ body.fondo-tema-aseo {
   color: var(--color-texto);
 }
 
-.detalle-item span {
+.detalle-item > div > span {
   display: block;
   font-size: 0.82rem;
   color: var(--color-texto-secundario);
@@ -1290,20 +1292,21 @@ body.fondo-tema-aseo {
 
 .portada-tematica {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 165px;
+  height: clamp(190px, 22vw, 240px);
   background: var(--color-superficie);
   border: 2px solid var(--color-borde-claro);
   border-radius: 12px;
-  padding: 6px;
-  display: grid;
-  place-items: center;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
 
 .portada-tematica img {
-  max-width: 100%;
-  max-height: 100%;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
@@ -1422,6 +1425,7 @@ body.fondo-tema-aseo {
 }
 
 .cabecera-juego-controles {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2178,6 +2182,59 @@ body.fondo-tema-aseo {
 }
 
 /* ==========================================================================
+   7. PANTALLA DE FINALIZACIÓN ANTICIPADA (SIN COMPLETAR TODOS LOS RETOS)
+   ========================================================================== */
+.panel-finalizado-parcial {
+  margin: auto;
+  width: 100%;
+  max-width: 780px;
+  background: var(--color-superficie);
+  border: 4px solid var(--color-borde);
+  border-radius: 24px;
+  padding: clamp(24px, 4vw, 42px) clamp(18px, 4vw, 38px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.12);
+}
+
+.mascota-slot-parcial {
+  width: clamp(165px, 28vw, 220px);
+  height: clamp(165px, 28vw, 220px);
+  margin-top: 12px;
+}
+
+.cinta-parcial {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--color-casilla-vacia);
+  border: 2px solid var(--color-primario);
+  color: var(--color-primario);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.titulo-parcial {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.15rem);
+  font-weight: 900;
+  color: var(--color-texto);
+}
+
+.acciones-finalizado-parcial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* ==========================================================================
    MODAL DE PISTA ADAPTATIVA (fiel a dibujar_pista_adaptativa)
    ========================================================================== */
 .modal-capa {
@@ -2419,7 +2476,12 @@ body.fondo-tema-aseo {
   gap: 10px;
   width: 100%;
   max-width: 540px;
-  margin: 4px 0 8px;
+  margin: 4px auto 8px;
+}
+
+.panel-finalizado-parcial .resumen-aprendizaje-local {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 380px;
 }
 
 .metrica-chip {
@@ -2531,7 +2593,8 @@ body.fondo-tema-aseo {
   .acciones-tutorial .btn,
   .acciones-bienvenida .btn,
   .acciones-victoria .btn,
-  .acciones-celebracion-final .btn {
+  .acciones-celebracion-final .btn,
+  .acciones-finalizado-parcial .btn {
     width: 100%;
   }
 
