@@ -2280,14 +2280,14 @@ body.fondo-tema-aseo {
 }
 
 .mascota-slot-victoria {
-  width: clamp(192px, 36vw, 246px);
-  height: clamp(192px, 36vw, 246px);
+  width: clamp(230px, 43vw, 295px);
+  height: clamp(230px, 43vw, 295px);
   margin-top: 42px;
 }
 
 .emblema-mascota-final {
-  width: clamp(222px, 41vw, 282px);
-  height: clamp(222px, 41vw, 282px);
+  width: clamp(266px, 49vw, 338px);
+  height: clamp(266px, 49vw, 338px);
   margin-top: 42px;
 }
 
@@ -2307,8 +2307,8 @@ body.fondo-tema-aseo {
 }
 
 .mascota-slot-pista {
-  width: clamp(144px, 26.5vw, 186px);
-  height: clamp(144px, 26.5vw, 186px);
+  width: clamp(173px, 32vw, 224px);
+  height: clamp(173px, 32vw, 224px);
   flex-shrink: 0;
 }
 
