@@ -13,6 +13,32 @@
   <link rel="stylesheet" href="./css/mascotas_svg.css" />
 </head>
 <body>
+  <!-- Pantalla inicial de video introductorio (se carga primero al entrar) -->
+  <div id="pantalla-intro" class="pantalla-intro" role="dialog" aria-label="Video de introducción PictoSecuencias">
+    <video
+      id="video-intro-juego"
+      class="intro-video"
+      src="./img/Intro_juego.mp4"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+
+    <button id="btn-intro-play-fallback" class="btn-intro-play oculto" type="button" aria-label="Reproducir video de introducción">
+      ▶ Ver introducción
+    </button>
+
+    <div class="intro-controles">
+      <button id="btn-intro-sonido" class="btn-intro-pill" type="button" aria-label="Activar sonido del video">
+        🔊 Activar sonido
+      </button>
+      <button id="btn-saltar-intro" class="btn-intro-pill btn-intro-saltar" type="button" aria-label="Saltar video de introducción">
+        Saltar intro →
+      </button>
+    </div>
+  </div>
+
   <!-- Lienzo de partículas para confeti y fuegos artificiales (60 FPS) -->
   <canvas id="canvas-celebracion" aria-hidden="true"></canvas>
 

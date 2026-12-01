@@ -68,8 +68,8 @@ class PictoSecuenciasApp {
   }
 
   async _inicializar() {
+    this._iniciarIntroVideo();
     await this.agenteQLearning.cargarModelo();
-    this.cambiarEstado(ESTADOS.PORTADA);
   }
 
   _enlazarElementos() {
@@ -82,6 +82,14 @@ class PictoSecuenciasApp {
       [ESTADOS.VICTORIA]: document.getElementById("vista-victoria"),
       [ESTADOS.COMPLETADO_FINAL]: document.getElementById("vista-completado-final"),
     };
+
+    // Pantalla inicial de video introductorio
+    this.pantallaIntro = document.getElementById("pantalla-intro");
+    this.videoIntro = document.getElementById("video-intro-juego");
+    this.btnIntroPlayFallback = document.getElementById("btn-intro-play-fallback");
+    this.btnIntroSonido = document.getElementById("btn-intro-sonido");
+    this.btnSaltarIntro = document.getElementById("btn-saltar-intro");
+    this.introCerrada = !this.pantallaIntro;
 
     // Barra superior
     this.btnNavInicio = document.getElementById("btn-nav-inicio");
@@ -256,9 +264,13 @@ class PictoSecuenciasApp {
 
     this.btnCerrarPista.addEventListener("click", () => this.cerrarPista());
 
-    // Atajos de teclado (fiel a main.py: M cambia agente, ESC cierra pista o vuelve a temáticas)
+    // Atajos de teclado (fiel a main.py: M cambia agente, ESC cierra intro, pista o vuelve a temáticas)
     document.addEventListener("keydown", (evento) => {
       if (evento.key === "Escape") {
+        if (!this.introCerrada) {
+          this._cerrarIntroVideo();
+          return;
+        }
         this._cancelarArrastre();
         if (this.mostrarPistaAdaptativa) {
           this.cerrarPista();
@@ -271,6 +283,85 @@ class PictoSecuenciasApp {
         }
       }
     });
+  }
+
+  // =========================================================================
+  // Video introductorio inicial (primero en cargarse al entrar)
+  // =========================================================================
+  _iniciarIntroVideo() {
+    if (!this.pantallaIntro || !this.videoIntro) {
+      this.cambiarEstado(ESTADOS.PORTADA);
+      return;
+    }
+
+    const actualizarBtnSonido = () => {
+      if (!this.btnIntroSonido) return;
+      const silenciado = this.videoIntro.muted;
+      this.btnIntroSonido.textContent = silenciado ? "🔊 Activar sonido" : "🔇 Silenciar";
+      this.btnIntroSonido.setAttribute(
+        "aria-label",
+        silenciado ? "Activar sonido del video" : "Silenciar sonido del video"
+      );
+    };
+
+    const intentarReproducir = async () => {
+      try {
+        await this.videoIntro.play();
+        if (this.btnIntroPlayFallback) {
+          this.btnIntroPlayFallback.classList.add("oculto");
+        }
+      } catch (_err) {
+        if (this.btnIntroPlayFallback) {
+          this.btnIntroPlayFallback.classList.remove("oculto");
+        }
+      }
+    };
+
+    if (this.btnIntroPlayFallback) {
+      this.btnIntroPlayFallback.addEventListener("click", () => {
+        this.videoIntro.muted = false;
+        actualizarBtnSonido();
+        intentarReproducir();
+      });
+    }
+
+    if (this.btnIntroSonido) {
+      this.btnIntroSonido.addEventListener("click", () => {
+        this.videoIntro.muted = !this.videoIntro.muted;
+        if (!this.videoIntro.muted && this.videoIntro.paused) {
+          intentarReproducir();
+        }
+        actualizarBtnSonido();
+      });
+    }
+
+    if (this.btnSaltarIntro) {
+      this.btnSaltarIntro.addEventListener("click", () => this._cerrarIntroVideo());
+    }
+
+    this.videoIntro.addEventListener("ended", () => this._cerrarIntroVideo(), { once: true });
+    this.videoIntro.addEventListener("error", () => this._cerrarIntroVideo(), { once: true });
+
+    actualizarBtnSonido();
+    intentarReproducir();
+  }
+
+  _cerrarIntroVideo() {
+    if (this.introCerrada) return;
+    this.introCerrada = true;
+
+    if (this.videoIntro) {
+      this.videoIntro.pause();
+    }
+
+    if (this.pantallaIntro) {
+      this.pantallaIntro.classList.add("saliendo");
+      window.setTimeout(() => {
+        this.pantallaIntro.classList.add("oculto");
+      }, 360);
+    }
+
+    this.cambiarEstado(ESTADOS.PORTADA);
   }
 
   // =========================================================================
