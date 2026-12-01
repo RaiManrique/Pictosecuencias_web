@@ -10,8 +10,8 @@
   "lang": "es",
   "icons": [
     {
-      "src": "./assets/upc.png",
-      "sizes": "512x512",
+      "src": "./img/Logo.png",
+      "sizes": "960x420",
       "type": "image/png",
       "purpose": "any"
     }

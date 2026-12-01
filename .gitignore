@@ -1,2 +1,4 @@
 # Archivos fuente originales de mascotas SVG (ya integrados en js/mascotas_catalogo.js y css/mascotas_svg.css)
 assets/mascota/
+# Original sin transparencia (se usa img/Logo.png)
+img/Logo.jpg
