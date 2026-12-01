@@ -23,8 +23,22 @@
   --color-exito-claro: #f2fbf6;
   --color-ayuda: #d97706;
   --color-ayuda-pulso: #ea580c;
-  --color-casilla-vacia: #f4f7fa;
+  --color-casilla-vacia: #fff4e6;
   --color-capa-oscura: rgba(15, 23, 42, 0.58);
+
+  /* Paleta cálida amarilla para casillas y tarjetas */
+  --amarillo-borde: #ffb95f;
+  --amarillo-borde-activo: #f59e0b;
+  --amarillo-borde-sombra: #c98324;
+  --amarillo-casilla: #fff4e6;
+  --amarillo-casilla-activa: #ffefda;
+  --amarillo-pill: #ffddb8;
+  --amarillo-marco: #fff5ea;
+  --amarillo-audio: #ffeedb;
+  --amarillo-texto: #704500;
+  --amarillo-icono: #a07d4b;
+  --amarillo-subtitulo: #575757;
+  --tarjeta-texto-indigo: #24005b;
 
   --fuente-sistema: "Segoe UI", "Nunito", system-ui, -apple-system, Arial, sans-serif;
   --radio-tarjeta: 16px;
@@ -750,19 +764,21 @@ body.fondo-tema-aseo {
   position: relative;
   width: clamp(86px, 22vw, 150px);
   height: clamp(92px, 22vw, 146px);
-  background: var(--color-casilla-vacia);
-  border: 3px solid var(--color-borde-claro);
-  border-radius: 14px;
+  background: var(--amarillo-casilla);
+  border: 3px dashed var(--amarillo-borde);
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .tut-casilla.activa {
-  border-color: var(--color-primario);
+  background: var(--amarillo-casilla-activa);
+  border-color: var(--amarillo-borde-activo);
   border-width: 4px;
+  box-shadow: 0 0 0 4px rgba(255, 185, 95, 0.34);
 }
 
 .tut-casilla.objetivo-hover {
@@ -772,19 +788,21 @@ body.fondo-tema-aseo {
 }
 
 .tut-casilla.completada {
+  border-style: solid;
   border-color: var(--color-exito);
   background: var(--color-superficie);
-  border-width: 4px;
+  border-width: 3px;
+  box-shadow: 0 4px 0 var(--color-exito);
 }
 
 .tut-num {
   font-size: clamp(1.5rem, 3.5vw, 2.2rem);
   font-weight: 900;
-  color: var(--color-borde-claro);
+  color: var(--amarillo-icono);
 }
 
 .tut-casilla.activa .tut-num {
-  color: var(--color-primario);
+  color: var(--amarillo-texto);
 }
 
 .tut-casilla.completada .tut-num,
@@ -824,7 +842,7 @@ body.fondo-tema-aseo {
   bottom: 6px;
   font-size: clamp(0.55rem, 1.3vw, 0.72rem);
   font-weight: 800;
-  color: var(--color-texto-secundario);
+  color: var(--amarillo-texto);
   text-align: center;
   padding: 0 4px;
 }
@@ -873,8 +891,9 @@ body.fondo-tema-aseo {
   width: clamp(78px, 20vw, 130px);
   height: clamp(82px, 20vw, 128px);
   background: var(--color-superficie);
-  border: 3px solid var(--color-borde);
-  border-radius: 14px;
+  border: 3px solid var(--amarillo-borde);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--amarillo-borde);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -892,13 +911,14 @@ body.fondo-tema-aseo {
 
 .tut-tarjeta span {
   font-size: clamp(0.62rem, 1.4vw, 0.8rem);
-  font-weight: 800;
+  font-weight: 900;
+  color: var(--tarjeta-texto-indigo);
 }
 
 .tut-tarjeta.resaltada {
-  border-color: var(--color-primario);
+  border-color: var(--amarillo-borde-activo);
   transform: scale(1.06);
-  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.2);
+  box-shadow: 0 4px 0 var(--amarillo-borde-activo), 0 0 0 5px rgba(255, 185, 95, 0.35);
 }
 
 .tut-tarjeta.usada {
@@ -1037,15 +1057,15 @@ body.fondo-tema-aseo {
   width: clamp(78px, 20vw, 126px);
   height: clamp(82px, 20vw, 124px);
   background: var(--color-superficie);
-  border: 4px solid var(--color-primario);
-  border-radius: 14px;
+  border: 3px solid var(--amarillo-borde-activo);
+  border-radius: 16px;
   padding: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 5px 0 var(--amarillo-borde-activo), 0 14px 28px rgba(15, 23, 42, 0.25);
   opacity: 0;
   pointer-events: none;
   z-index: 18;
@@ -1060,7 +1080,8 @@ body.fondo-tema-aseo {
 
 .tut-tarjeta-fantasma span {
   font-size: clamp(0.62rem, 1.4vw, 0.8rem);
-  font-weight: 800;
+  font-weight: 900;
+  color: var(--tarjeta-texto-indigo);
 }
 
 .tut-cursor-mano {
@@ -1280,10 +1301,6 @@ body.fondo-tema-aseo {
   border-top-color: rgba(109, 40, 217, 0.24);
 }
 
-.tablero-juego-panel .casilla-receptora:not(.colocada):not(.sobrevolando) {
-  background: rgba(255, 255, 255, 0.94);
-}
-
 .tablero-juego-panel .flecha-casilla {
   color: #6d28d9;
 }
@@ -1381,33 +1398,38 @@ body.fondo-tema-aseo {
 
 .casilla-receptora {
   position: relative;
-  width: clamp(98px, 27vw, 195px);
-  height: clamp(108px, 28vw, 195px);
-  background: var(--color-casilla-vacia);
-  border: 2px solid var(--color-borde-claro);
-  border-radius: var(--radio-tarjeta);
+  width: clamp(98px, 27.5vw, 202px);
+  height: clamp(118px, 31vw, 212px);
+  background: var(--amarillo-casilla);
+  border: 3px dashed var(--amarillo-borde);
+  border-radius: 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 8px;
-  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+  justify-content: space-between;
+  padding: clamp(6px, 1.5vw, 12px);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .casilla-receptora.activa {
-  border: 4px solid var(--color-primario);
+  background: var(--amarillo-casilla-activa);
+  border: 4px dashed var(--amarillo-borde-activo);
+  box-shadow: 0 0 0 4px rgba(255, 185, 95, 0.36);
 }
 
 .casilla-receptora.sobrevolando {
   background: var(--color-exito-claro);
-  border: 5px solid var(--color-exito);
+  border: 4px dashed var(--color-exito);
+  box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.22);
   transform: scale(1.03);
 }
 
 .casilla-receptora.colocada {
   background: var(--color-superficie);
-  border: 4px solid var(--color-exito);
-  padding: 6px;
+  border: 3px solid var(--color-exito);
+  box-shadow: 0 5px 0 var(--color-exito);
+  padding: 0;
+  overflow: hidden;
 }
 
 .casilla-receptora.sacudida {
@@ -1421,35 +1443,106 @@ body.fondo-tema-aseo {
   75% { transform: translateX(-4px); }
 }
 
+.casilla-cabecera {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
 .casilla-numero {
-  font-size: clamp(1.7rem, 4.5vw, 2.7rem);
+  width: clamp(22px, 5vw, 34px);
+  height: clamp(22px, 5vw, 34px);
+  border-radius: 999px;
+  background: var(--amarillo-borde);
+  box-shadow: 0 3px 0 var(--amarillo-borde-sombra);
+  color: #2a1700;
+  font-size: clamp(0.75rem, 1.8vw, 1rem);
   font-weight: 900;
-  color: var(--color-borde-claro);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   line-height: 1;
 }
 
 .casilla-receptora.activa .casilla-numero {
-  color: var(--color-primario);
+  background: var(--amarillo-borde-activo);
+  color: #1f1000;
 }
 
 .casilla-receptora.sobrevolando .casilla-numero {
-  color: var(--color-exito);
+  background: var(--color-exito);
+  box-shadow: 0 3px 0 #14532d;
+  color: #ffffff;
+}
+
+.casilla-rol-pill {
+  padding: clamp(2px, 0.5vw, 4px) clamp(5px, 1vw, 9px);
+  border-radius: 999px;
+  background: var(--amarillo-pill);
+  color: var(--amarillo-texto);
+  font-size: clamp(0.45rem, 1vw, 0.64rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.casilla-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+  margin: auto 0;
+}
+
+.casilla-icono {
+  width: clamp(20px, 4.4vw, 32px);
+  height: clamp(20px, 4.4vw, 32px);
+  color: var(--amarillo-icono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.casilla-icono svg {
+  width: 100%;
+  height: 100%;
+}
+
+.casilla-pregunta {
+  font-size: clamp(0.68rem, 1.8vw, 1.02rem);
+  font-weight: 900;
+  color: var(--amarillo-texto);
+  line-height: 1.1;
+}
+
+.casilla-subtitulo {
+  font-size: clamp(0.56rem, 1.25vw, 0.78rem);
+  font-weight: 700;
+  color: var(--amarillo-subtitulo);
+  line-height: 1.1;
 }
 
 .casilla-etiqueta {
-  position: absolute;
-  bottom: 8px;
-  left: 4px;
-  right: 4px;
   text-align: center;
-  font-size: clamp(0.58rem, 1.4vw, 0.8rem);
-  font-weight: 800;
-  color: var(--color-texto-secundario);
-  line-height: 1.15;
+  font-size: clamp(0.52rem, 1.2vw, 0.72rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--amarillo-icono);
+  line-height: 1.1;
 }
 
 .casilla-receptora.activa .casilla-etiqueta {
-  color: var(--color-texto);
+  color: var(--amarillo-texto);
 }
 
 .flecha-casilla {
@@ -1496,46 +1589,103 @@ body.fondo-tema-aseo {
   gap: clamp(10px, 2.8vw, 34px);
 }
 
-/* Tarjeta de pictograma (fiel a obtener_superficie_pictograma) */
+/* Tarjeta de pictograma (diseño cálido amarillo uniforme) */
 .tarjeta-pictograma {
   position: relative;
-  width: clamp(96px, 27vw, 182px);
-  height: clamp(104px, 28vw, 182px);
+  width: clamp(94px, 26.5vw, 192px);
+  height: clamp(114px, 30vw, 202px);
   background: var(--color-superficie);
-  border: 3px solid var(--color-borde);
-  border-radius: var(--radio-tarjeta);
-  padding: 8px 8px 10px;
+  border: 3px solid var(--amarillo-borde);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--amarillo-borde);
+  padding: clamp(6px, 1.3vw, 10px) clamp(6px, 1.4vw, 11px) clamp(8px, 1.5vw, 11px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
+  gap: clamp(3px, 0.8vw, 6px);
   cursor: grab;
   touch-action: none;
   transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
 }
 
-.tarjeta-pictograma:hover:not(.usada):not(.atenuada):not(.arrastrando-origen) {
-  border-color: var(--color-primario);
-  border-width: 4px;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.15);
+.tarjeta-pictograma:hover:not(.usada):not(.atenuada):not(.arrastrando-origen):not(.en-casilla) {
+  border-color: var(--amarillo-borde-activo);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 var(--amarillo-borde-activo), 0 12px 22px rgba(245, 158, 11, 0.22);
 }
 
-.tarjeta-pictograma img {
+.tarjeta-cabecera {
   width: 100%;
-  height: 68%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.tarjeta-categoria-pill {
+  padding: clamp(2px, 0.45vw, 4px) clamp(5px, 0.95vw, 9px);
+  border-radius: 999px;
+  background: var(--amarillo-pill);
+  color: var(--amarillo-texto);
+  font-size: clamp(0.42rem, 0.95vw, 0.62rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tarjeta-audio-icono {
+  width: clamp(18px, 3.8vw, 28px);
+  height: clamp(18px, 3.8vw, 28px);
+  border-radius: 999px;
+  background: var(--amarillo-audio);
+  color: var(--amarillo-texto);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tarjeta-audio-icono svg {
+  width: 58%;
+  height: 58%;
+}
+
+.tarjeta-marco-img {
+  width: 68%;
+  flex: 1 1 auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  background: var(--amarillo-marco);
+  border-radius: 14px;
+  padding: clamp(3px, 0.8vw, 6px);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.tarjeta-marco-img img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  background: #ffffff;
+  mix-blend-mode: multiply;
+  background: transparent;
   pointer-events: none;
 }
 
 .tarjeta-pictograma .etiqueta-pictograma {
-  font-size: clamp(0.68rem, 1.6vw, 0.95rem);
+  font-size: clamp(0.68rem, 1.65vw, 1.02rem);
   font-weight: 900;
-  color: var(--color-texto);
+  color: var(--tarjeta-texto-indigo);
   text-transform: uppercase;
   text-align: center;
   line-height: 1.1;
+  letter-spacing: 0.01em;
   pointer-events: none;
 }
 
@@ -1543,13 +1693,16 @@ body.fondo-tema-aseo {
   width: 100%;
   height: 100%;
   border: none;
-  padding: 4px;
+  box-shadow: none;
+  border-radius: 17px;
+  padding: clamp(6px, 1.2vw, 10px);
   cursor: default;
 }
 
 .tarjeta-pictograma.usada {
-  background: var(--color-casilla-vacia);
-  border: 2px solid var(--color-borde-claro);
+  background: var(--amarillo-casilla);
+  border: 2px dashed var(--amarillo-borde);
+  box-shadow: none;
   justify-content: center;
   cursor: default;
 }
@@ -1561,9 +1714,10 @@ body.fondo-tema-aseo {
 }
 
 .tarjeta-pictograma.arrastrando-origen {
-  background: var(--color-casilla-vacia);
-  border: 2px dashed var(--color-borde-claro);
-  opacity: 0.4;
+  background: var(--amarillo-casilla);
+  border: 2px dashed var(--amarillo-borde);
+  box-shadow: none;
+  opacity: 0.45;
 }
 
 .tarjeta-pictograma.arrastrando-origen > * {
@@ -1574,13 +1728,14 @@ body.fondo-tema-aseo {
 .tarjeta-pictograma.atenuada {
   cursor: not-allowed;
   border: 2px solid #94a3b8;
+  box-shadow: none;
 }
 
 .tarjeta-pictograma.atenuada::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 12px;
+  border-radius: 17px;
   background: rgba(241, 245, 249, 0.8);
   pointer-events: none;
 }
@@ -1606,8 +1761,8 @@ body.fondo-tema-aseo {
   position: fixed;
   z-index: 800;
   pointer-events: none;
-  border: 4px solid var(--color-primario) !important;
-  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.28);
+  border: 3px solid var(--amarillo-borde-activo) !important;
+  box-shadow: 0 6px 0 var(--amarillo-borde-activo), 0 18px 34px rgba(15, 23, 42, 0.28);
   transform: translate(-50%, -50%) scale(1.04);
   cursor: grabbing;
 }
@@ -1759,6 +1914,12 @@ body.fondo-tema-aseo {
 .hilera-victoria .tarjeta-pictograma {
   cursor: default;
   animation: popEntrada 0.45s ease both;
+}
+
+.hilera-victoria .tarjeta-pictograma:hover {
+  border-color: var(--amarillo-borde);
+  transform: none;
+  box-shadow: 0 6px 0 var(--amarillo-borde);
 }
 
 .hilera-victoria .tarjeta-pictograma:nth-child(2) {
@@ -2053,8 +2214,8 @@ body.fondo-tema-aseo {
 }
 
 .mascota-slot-portada {
-  width: clamp(190px, 36vw, 240px);
-  height: clamp(190px, 36vw, 240px);
+  width: clamp(228px, 43vw, 288px);
+  height: clamp(228px, 43vw, 288px);
 }
 
 .selector-mascotas {
@@ -2098,8 +2259,8 @@ body.fondo-tema-aseo {
 }
 
 .mascota-slot-bienvenida {
-  width: clamp(150px, 28vw, 200px);
-  height: clamp(150px, 28vw, 200px);
+  width: clamp(180px, 33.5vw, 240px);
+  height: clamp(180px, 33.5vw, 240px);
   flex-shrink: 0;
 }
 
@@ -2113,20 +2274,20 @@ body.fondo-tema-aseo {
 }
 
 .mascota-slot-juego {
-  width: clamp(120px, 22vw, 155px);
-  height: clamp(120px, 22vw, 155px);
+  width: clamp(144px, 26.5vw, 186px);
+  height: clamp(144px, 26.5vw, 186px);
   flex-shrink: 0;
 }
 
 .mascota-slot-victoria {
-  width: clamp(160px, 30vw, 205px);
-  height: clamp(160px, 30vw, 205px);
+  width: clamp(192px, 36vw, 246px);
+  height: clamp(192px, 36vw, 246px);
   margin-top: 42px;
 }
 
 .emblema-mascota-final {
-  width: clamp(185px, 34vw, 235px);
-  height: clamp(185px, 34vw, 235px);
+  width: clamp(222px, 41vw, 282px);
+  height: clamp(222px, 41vw, 282px);
   margin-top: 42px;
 }
 
@@ -2146,8 +2307,8 @@ body.fondo-tema-aseo {
 }
 
 .mascota-slot-pista {
-  width: clamp(120px, 22vw, 155px);
-  height: clamp(120px, 22vw, 155px);
+  width: clamp(144px, 26.5vw, 186px);
+  height: clamp(144px, 26.5vw, 186px);
   flex-shrink: 0;
 }
 
@@ -2284,6 +2445,10 @@ body.fondo-tema-aseo {
   .acciones-celebracion-final .btn {
     width: 100%;
   }
+
+  .casilla-subtitulo {
+    display: none;
+  }
 }
 
 /* Modo horizontal en móviles pequeños (pantalla completa sin scroll) */
@@ -2297,13 +2462,17 @@ body.fondo-tema-aseo {
   }
 
   .casilla-receptora {
-    width: 122px;
-    height: 118px;
+    width: 132px;
+    height: 128px;
+  }
+
+  .casilla-subtitulo {
+    display: none;
   }
 
   .tarjeta-pictograma {
-    width: 116px;
-    height: 112px;
+    width: 124px;
+    height: 122px;
   }
 
   .divisor-tablero {

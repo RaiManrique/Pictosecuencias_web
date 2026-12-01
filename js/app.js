@@ -780,6 +780,52 @@ class PictoSecuenciasApp {
     }, 250);
   }
 
+  _obtenerInfoCasilla(etiqueta, indice) {
+    const match = (etiqueta || "").match(/^([^(]+)\(([^)]+)\)$/);
+    const rolesFallback = ["SUJETO", "ACCIÓN", "COMPLEMENTO"];
+    const subtitulos = ["Sujeto", "Verbo", "Complemento"];
+    const iconos = [
+      `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="8.5" r="3.5"/><path d="M4.5 22c.8-3.8 3.6-5.5 6.5-5.5 1.4 0 2.6.4 3.6 1"/><circle cx="19" cy="17.5" r="4"/><line x1="22" y1="20.5" x2="25" y2="23.5"/></svg>`,
+      `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="6" r="2.5" fill="currentColor" stroke="none"/><path d="M10 12.5l3.5-2 3 2.5 3.5-1"/><path d="M13.5 10.5l-1 6 4 3 1 5"/><path d="M12.5 16.5l-4.5 4.5-3-1"/></svg>`,
+      `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="14,4 19.5,13 8.5,13"/><rect x="4.5" y="16.5" width="8" height="8" rx="1.2"/><circle cx="19.5" cy="20.5" r="4"/></svg>`,
+    ];
+
+    return {
+      rol: (match ? match[1] : rolesFallback[indice] || "CASILLA").trim().toUpperCase(),
+      pregunta: (match ? match[2] : etiqueta || "").trim(),
+      subtitulo: subtitulos[indice] || "",
+      icono: iconos[indice] || iconos[2],
+    };
+  }
+
+  _crearContenidoTarjeta(tarjeta, extraHtml = "") {
+    const mapaCategorias = {
+      sujeto: "SUJETO",
+      accion: "ACCIÓN",
+      complemento: "COMPLEMENTO",
+      objeto: "OBJETO",
+    };
+    const categoriaTexto = mapaCategorias[tarjeta.categoria] || "PICTOGRAMA";
+
+    return `
+      <div class="tarjeta-cabecera">
+        <span class="tarjeta-categoria-pill">${categoriaTexto}</span>
+        <span class="tarjeta-audio-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.18"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>
+          </svg>
+        </span>
+      </div>
+      <div class="tarjeta-marco-img">
+        <img src="${rutaPictograma(tarjeta.archivo)}" alt="${tarjeta.etiqueta}" />
+      </div>
+      <span class="etiqueta-pictograma">${tarjeta.etiqueta}</span>
+      ${extraHtml}
+    `;
+  }
+
   // =========================================================================
   // Renderizado del tablero + Drag and Drop táctil/ratón
   // =========================================================================
@@ -796,6 +842,7 @@ class PictoSecuenciasApp {
     this.zonaCasillas.innerHTML = "";
     for (let i = 0; i < 3; i++) {
       const etiqueta = escenario.etiquetas_casillas[i];
+      const infoCasilla = this._obtenerInfoCasilla(etiqueta, i);
       const esActiva = i === this.indiceCasillaActiva;
       const colocada = this.casillasColocadas[i];
 
@@ -807,15 +854,22 @@ class PictoSecuenciasApp {
         casillaEl.classList.add("colocada");
         casillaEl.innerHTML = `
           <div class="tarjeta-pictograma en-casilla">
-            <img src="${rutaPictograma(colocada.archivo)}" alt="${colocada.etiqueta}" />
-            <span class="etiqueta-pictograma">${colocada.etiqueta}</span>
+            ${this._crearContenidoTarjeta(colocada)}
           </div>
         `;
       } else {
         if (esActiva) casillaEl.classList.add("activa");
         casillaEl.innerHTML = `
-          <span class="casilla-numero">${i + 1}</span>
-          <span class="casilla-etiqueta">${etiqueta}</span>
+          <div class="casilla-cabecera">
+            <span class="casilla-numero">${i + 1}</span>
+            <span class="casilla-rol-pill">${infoCasilla.rol}</span>
+          </div>
+          <div class="casilla-centro">
+            <span class="casilla-icono" aria-hidden="true">${infoCasilla.icono}</span>
+            <span class="casilla-pregunta">${infoCasilla.pregunta}</span>
+            <span class="casilla-subtitulo">${infoCasilla.subtitulo}</span>
+          </div>
+          <span class="casilla-etiqueta">CASILLA ${i + 1}</span>
         `;
       }
 
@@ -853,19 +907,15 @@ class PictoSecuenciasApp {
       } else if (indice === this.tarjetaDistractoraBloqueada) {
         tarjetaEl.classList.add("atenuada");
         tarjetaEl.setAttribute("aria-disabled", "true");
-        tarjetaEl.innerHTML = `
-          <img src="${rutaPictograma(opcion.archivo)}" alt="${opcion.etiqueta}" />
-          <span class="etiqueta-pictograma">${opcion.etiqueta}</span>
-          <span class="badge-atenuada">ATENUADA (IA)</span>
-        `;
+        tarjetaEl.innerHTML = this._crearContenidoTarjeta(
+          opcion,
+          '<span class="badge-atenuada">ATENUADA (IA)</span>',
+        );
       } else {
         tarjetaEl.setAttribute("role", "button");
         tarjetaEl.tabIndex = 0;
         tarjetaEl.setAttribute("aria-label", `Tarjeta ${opcion.etiqueta}. Arrastra a la casilla o toca para escuchar.`);
-        tarjetaEl.innerHTML = `
-          <img src="${rutaPictograma(opcion.archivo)}" alt="${opcion.etiqueta}" />
-          <span class="etiqueta-pictograma">${opcion.etiqueta}</span>
-        `;
+        tarjetaEl.innerHTML = this._crearContenidoTarjeta(opcion);
 
         tarjetaEl.addEventListener("pointerdown", (e) => this._iniciarArrastre(e, indice, tarjetaEl));
         tarjetaEl.addEventListener("keydown", (e) => {
@@ -1046,10 +1096,7 @@ class PictoSecuenciasApp {
     escenario.objetivo.forEach((tarjeta) => {
       const card = document.createElement("div");
       card.className = "tarjeta-pictograma";
-      card.innerHTML = `
-        <img src="${rutaPictograma(tarjeta.archivo)}" alt="${tarjeta.etiqueta}" />
-        <span class="etiqueta-pictograma">${tarjeta.etiqueta}</span>
-      `;
+      card.innerHTML = this._crearContenidoTarjeta(tarjeta);
       this.hileraVictoria.appendChild(card);
     });
 
