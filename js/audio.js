@@ -16,6 +16,7 @@ export class GestorAudio {
     this.onEstadoAudio = null;
     this.ctxFx = null;
     this.timerVozRetardada = null;
+    this._cancelarEsperaFin = null;
   }
 
   _obtenerContextoFx() {
@@ -114,6 +115,52 @@ export class GestorAudio {
     return Promise.resolve(true);
   }
 
+  /** Reproduce un audio y resuelve cuando finaliza, falla o está silenciado. */
+  reproducirHastaFinalizar(subcarpeta, nombreArchivo) {
+    if (!nombreArchivo || this.silenciado) {
+      return Promise.resolve(false);
+    }
+
+    return new Promise((resolver) => {
+      let resuelto = false;
+      const finalizar = (exito) => {
+        if (resuelto) return;
+        resuelto = true;
+        this._cancelarEsperaFin = null;
+        resolver(exito);
+      };
+
+      this.reproducir(subcarpeta, nombreArchivo).then((iniciado) => {
+        if (!iniciado || !this.audioActual) {
+          finalizar(false);
+          return;
+        }
+
+        const audio = this.audioActual;
+        const limpiarListeners = () => {
+          audio.removeEventListener("ended", onTermino);
+          audio.removeEventListener("error", onError);
+        };
+        const onTermino = () => {
+          limpiarListeners();
+          finalizar(true);
+        };
+        const onError = () => {
+          limpiarListeners();
+          finalizar(false);
+        };
+
+        this._cancelarEsperaFin = () => {
+          limpiarListeners();
+          finalizar(false);
+        };
+
+        audio.addEventListener("ended", onTermino, { once: true });
+        audio.addEventListener("error", onError, { once: true });
+      });
+    });
+  }
+
   reproducirDespuesDe(subcarpeta, nombreArchivo, retardoMs = 650) {
     if (this.timerVozRetardada) {
       clearTimeout(this.timerVozRetardada);
@@ -126,6 +173,10 @@ export class GestorAudio {
   }
 
   detener() {
+    if (this._cancelarEsperaFin) {
+      this._cancelarEsperaFin();
+      this._cancelarEsperaFin = null;
+    }
     if (this.timerVozRetardada) {
       clearTimeout(this.timerVozRetardada);
       this.timerVozRetardada = null;
