@@ -1,0 +1,1011 @@
+:root {
+  --anim-speed: 1;
+}
+
+/* ==========================================================================
+   SISTEMA DE MASCOTAS SVG INTERACTIVAS (FONDO 100% TRANSPARENTE)
+   Preparado para múltiples mascotas (Zorro Andino + futuras mascotas SVG)
+   Diseño suave y orgánico pensado para niños (baja sobrecarga sensorial)
+   ========================================================================== */
+
+.mascota-svg-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  overflow: visible;
+}
+
+.mascota-escena-interna {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+/* Burbuja de diálogo flotante encima de la mascota (no tapa ni encoge al SVG) */
+.mascota-burbuja {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px) scale(0.95);
+  background: #ffffff;
+  color: #1e293b;
+  padding: 7px 14px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: clamp(0.76rem, 1.5vw, 0.9rem);
+  line-height: 1.25;
+  box-shadow: 0 6px 18px rgba(30, 41, 59, 0.12);
+  border: 2px solid #cbd5e1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  width: max-content;
+  max-width: min(86vw, 290px);
+  text-align: center;
+  z-index: 30;
+}
+
+.mascota-burbuja::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border-right: 2px solid #cbd5e1;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.mascota-burbuja.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.mascota-burbuja.oculta-espacio {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* SVG base transparente */
+.mascota-svg-el {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: pointer;
+  background: transparent;
+  filter: drop-shadow(0 6px 12px rgba(30, 41, 59, 0.08));
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ==========================================================================
+   MASCOTA 1: ZORRO ANDINO — ESTILOS Y ANIMACIONES ORGÁNICAS
+   ========================================================================== */
+.mascota-zorro .fox-stroke {
+  stroke: #4E1E12;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mascota-zorro .fox-stroke-thin {
+  stroke: #4E1E12;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mascota-zorro .fox-root {
+  transform-origin: 250px 440px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-shadow {
+  transform-origin: 250px 452px;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.mascota-zorro .fox-tail {
+  transform-origin: 185px 395px;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-body-upper {
+  transform-origin: 250px 410px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-head {
+  transform-origin: 250px 285px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-ear-left {
+  transform-origin: 180px 145px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-ear-right {
+  transform-origin: 320px 145px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-scarf-tail {
+  transform-origin: 280px 302px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-arm-left {
+  transform-origin: 218px 345px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-arm-right {
+  transform-origin: 282px 345px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-arm-right-wave {
+  transform-origin: 295px 338px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .fox-hind-left { transform-origin: 175px 405px; }
+.mascota-zorro .fox-hind-right { transform-origin: 325px 405px; }
+
+.mascota-zorro .eyebrow-left,
+.mascota-zorro .eyebrow-right {
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mascota-zorro .pupil-group {
+  transition: transform 0.14s ease-out;
+}
+
+.mascota-zorro .eyes-normal {
+  transform-origin: 250px 202px;
+  transition: transform 0.08s ease-in-out;
+}
+
+.mascota-zorro.is-blinking .eyes-normal {
+  transform: scaleY(0.08);
+}
+
+.mascota-zorro .expr-layer { display: none; }
+.mascota-zorro .expr-layer.active { display: inline; }
+
+/* Estado 1: Reposo (idle) */
+.mascota-zorro.state-idle .fox-body-upper { animation: foxIdleBreathe 3.8s ease-in-out infinite; }
+.mascota-zorro.state-idle .fox-head { animation: foxIdleHead 3.8s ease-in-out infinite 0.25s; }
+.mascota-zorro.state-idle .fox-tail { animation: foxIdleTail 4.4s ease-in-out infinite; }
+.mascota-zorro.state-idle .fox-scarf-tail { animation: foxIdleScarf 3.8s ease-in-out infinite 0.45s; }
+.mascota-zorro.state-idle .fox-ear-left { animation: foxEarTwitchLeft 6.5s ease-in-out infinite; }
+.mascota-zorro.state-idle .fox-ear-right { animation: foxEarTwitchRight 8s ease-in-out infinite 2s; }
+
+/* Estado 2: Saludando (wave) */
+.mascota-zorro.state-wave .fox-arm-right { opacity: 0; }
+.mascota-zorro.state-wave .fox-arm-right-wave {
+  opacity: 1;
+  animation: foxWaveArm 0.72s ease-in-out infinite alternate;
+}
+.mascota-zorro.state-wave .fox-body-upper { animation: foxWaveBody 1.45s ease-in-out infinite; }
+.mascota-zorro.state-wave .fox-head { animation: foxWaveHead 1.45s ease-in-out infinite 0.1s; }
+.mascota-zorro.state-wave .fox-tail { animation: foxHappyTail 0.75s ease-in-out infinite alternate; }
+.mascota-zorro.state-wave .fox-scarf-tail { animation: foxWaveScarf 0.75s ease-in-out infinite alternate 0.15s; }
+
+/* Estado 3: Feliz / Celebrando (happy) — salto alegre pero suave */
+.mascota-zorro.state-happy .fox-root { animation: foxHappyJump 1.05s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+.mascota-zorro.state-happy .fox-shadow { animation: foxHappyShadow 1.05s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+.mascota-zorro.state-happy .fox-tail { animation: foxHappyTail 0.48s ease-in-out infinite alternate; }
+.mascota-zorro.state-happy .fox-ear-left { animation: foxHappyEarLeft 1.05s ease-in-out infinite 0.08s; }
+.mascota-zorro.state-happy .fox-ear-right { animation: foxHappyEarRight 1.05s ease-in-out infinite 0.08s; }
+.mascota-zorro.state-happy .fox-scarf-tail { animation: foxHappyScarf 1.05s ease-in-out infinite 0.12s; }
+.mascota-zorro.state-happy .fx-celebrate { display: inline !important; }
+
+/* Estado 4: Curioso / Pensando / Apoyo (thinking) */
+.mascota-zorro.state-thinking .fox-head { animation: foxThinkHead 3.8s ease-in-out infinite; }
+.mascota-zorro.state-thinking .fox-ear-left { transform: rotate(-10deg); }
+.mascota-zorro.state-thinking .fox-ear-right { transform: rotate(3deg); }
+.mascota-zorro.state-thinking .eyebrow-left { transform: translateY(-5px) rotate(-8deg); }
+.mascota-zorro.state-thinking .eyebrow-right { transform: translateY(3px) rotate(6deg); }
+.mascota-zorro.state-thinking .fox-tail { animation: foxThinkTail 4.5s ease-in-out infinite; }
+.mascota-zorro.state-thinking .fx-thinking { display: inline !important; }
+
+/* Estado 5: Hablando (talking) */
+.mascota-zorro.state-talking .fox-body-upper { animation: foxTalkBody 0.95s ease-in-out infinite; }
+.mascota-zorro.state-talking .fox-head { animation: foxTalkHead 0.95s ease-in-out infinite 0.08s; }
+.mascota-zorro.state-talking .fox-arm-right { animation: foxTalkPaw 0.95s ease-in-out infinite; }
+.mascota-zorro.state-talking .fox-tail { animation: foxIdleTail 2.4s ease-in-out infinite; }
+.mascota-zorro.state-talking .mouth-talk {
+  transform-origin: 250px 248px;
+  animation: foxTalkMouth 0.26s ease-in-out infinite alternate;
+}
+
+/* Estado 6: Dormilón / Descansando (sleepy) */
+.mascota-zorro.state-sleepy .fox-body-upper { animation: foxSleepBreathe 4.8s ease-in-out infinite; }
+.mascota-zorro.state-sleepy .fox-head { animation: foxSleepHead 4.8s ease-in-out infinite 0.3s; }
+.mascota-zorro.state-sleepy .fox-ear-left { transform: rotate(-14deg) translateY(4px); }
+.mascota-zorro.state-sleepy .fox-ear-right { transform: rotate(14deg) translateY(4px); }
+.mascota-zorro.state-sleepy .fox-tail { animation: foxSleepTail 5.2s ease-in-out infinite; }
+.mascota-zorro.state-sleepy .fx-sleep { display: inline !important; }
+
+/* Interacción al acariciar */
+.mascota-zorro.is-petted .fox-root {
+  animation: foxPetBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+/* Keyframes orgánicos */
+@keyframes foxIdleBreathe {
+  0%, 100% { transform: scale(1, 1) translateY(0); }
+  50% { transform: scale(1.018, 0.985) translateY(2px); }
+}
+@keyframes foxIdleHead {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(2.5px) rotate(1.2deg); }
+}
+@keyframes foxIdleTail {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes foxIdleScarf {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes foxEarTwitchLeft {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  92% { transform: rotate(-9deg); }
+  96% { transform: rotate(2deg); }
+}
+@keyframes foxEarTwitchRight {
+  0%, 90%, 100% { transform: rotate(0deg); }
+  94% { transform: rotate(8deg); }
+  97% { transform: rotate(-2deg); }
+}
+@keyframes foxWaveArm {
+  0% { transform: rotate(-12deg); }
+  100% { transform: rotate(18deg); }
+}
+@keyframes foxWaveBody {
+  0%, 100% { transform: rotate(-1.5deg) translateY(0); }
+  50% { transform: rotate(1.5deg) translateY(-3px); }
+}
+@keyframes foxWaveHead {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  50% { transform: rotate(-2deg) translateY(-2px); }
+}
+@keyframes foxWaveScarf {
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(7deg); }
+}
+@keyframes foxHappyJump {
+  0%, 100% { transform: translateY(0) scale(1.03, 0.95); }
+  25% { transform: translateY(-22px) scale(0.96, 1.05); }
+  50% { transform: translateY(-26px) scale(1, 1.02); }
+  80% { transform: translateY(0) scale(1.04, 0.94); }
+}
+@keyframes foxHappyShadow {
+  0%, 100% { transform: scale(1.04); opacity: 0.2; }
+  45% { transform: scale(0.76); opacity: 0.1; }
+}
+@keyframes foxHappyTail {
+  0% { transform: rotate(-8deg); }
+  100% { transform: rotate(15deg); }
+}
+@keyframes foxHappyEarLeft {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(-9deg); }
+}
+@keyframes foxHappyEarRight {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(9deg); }
+}
+@keyframes foxHappyScarf {
+  0%, 100% { transform: rotate(-3deg); }
+  45% { transform: rotate(14deg) translateY(-3px); }
+}
+@keyframes foxThinkHead {
+  0%, 100% { transform: rotate(-8deg) translate(-3px, 2px); }
+  50% { transform: rotate(-11deg) translate(-4px, 4px); }
+}
+@keyframes foxThinkTail {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes foxTalkBody {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 0.99); }
+}
+@keyframes foxTalkHead {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(-2px); }
+}
+@keyframes foxTalkPaw {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(-6deg) translateY(-4px); }
+}
+@keyframes foxTalkMouth {
+  0% { transform: scale(0.85, 0.45); }
+  100% { transform: scale(1.08, 1.15); }
+}
+@keyframes foxSleepBreathe {
+  0%, 100% { transform: scale(1, 1) translateY(0); }
+  50% { transform: scale(1.03, 0.96) translateY(4px); }
+}
+@keyframes foxSleepHead {
+  0%, 100% { transform: translateY(5px) rotate(3deg); }
+  50% { transform: translateY(9px) rotate(5deg); }
+}
+@keyframes foxSleepTail {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(1deg); }
+}
+@keyframes foxPetBounce {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.06, 0.92) translateY(4px); }
+  65% { transform: scale(0.97, 1.04) translateY(-8px); }
+  100% { transform: scale(1, 1) translateY(0); }
+}
+@keyframes foxFloatUpFade {
+  0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  25% { opacity: 1; transform: translateY(-8px) scale(1); }
+  100% { opacity: 0; transform: translateY(-42px) scale(1.08); }
+}
+@keyframes foxPopSparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.1) rotate(20deg); }
+}
+@keyframes foxThinkFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.mascota-zorro .anim-zzz-1 { animation: foxFloatUpFade 2.8s ease-in-out infinite; }
+.mascota-zorro .anim-zzz-2 { animation: foxFloatUpFade 2.8s ease-in-out infinite 0.9s; }
+.mascota-zorro .anim-zzz-3 { animation: foxFloatUpFade 2.8s ease-in-out infinite 1.8s; }
+.mascota-zorro .sparkle-1 { transform-origin: 95px 125px; animation: foxPopSparkle 1.35s ease-in-out infinite; }
+.mascota-zorro .sparkle-2 { transform-origin: 410px 115px; animation: foxPopSparkle 1.35s ease-in-out infinite 0.4s; }
+.mascota-zorro .sparkle-3 { transform-origin: 425px 245px; animation: foxPopSparkle 1.35s ease-in-out infinite 0.75s; }
+.mascota-zorro .sparkle-4 { transform-origin: 85px 235px; animation: foxPopSparkle 1.35s ease-in-out infinite 0.25s; }
+.mascota-zorro .anim-think { animation: foxThinkFloat 2.2s ease-in-out infinite; }
+
+/* ==========================================================================
+   MASCOTA 2: OSO DE ANTEOJOS — ESTILOS Y ANIMACIONES ORGÁNICAS (6 EMOCIONES)
+   ========================================================================== */
+.mascota-oso .bear-stroke {
+      stroke: #361E19;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+.mascota-oso .bear-stroke-med {
+      stroke: #361E19;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+.mascota-oso .bear-stroke-thin {
+      stroke: #361E19;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+.mascota-oso #bear-rig {
+      transform-origin: 262px 472px;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-shadow {
+      transform-origin: 262px 476px;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+.mascota-oso #bear-upper {
+      transform-origin: 262px 400px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-tail {
+      transform-origin: 196px 402px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-arm-left {
+      transform-origin: 204px 318px;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-arm-right {
+      transform-origin: 330px 314px;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-scarf-tail {
+      transform-origin: 312px 298px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-head {
+      transform-origin: 262px 276px;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-ear-left {
+      transform-origin: 174px 104px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-ear-right {
+      transform-origin: 342px 98px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #brow-left, .mascota-oso #brow-right {
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-oso #bear-pupils-left, .mascota-oso #bear-pupils-right {
+      transition: transform 0.1s ease-out;
+    }
+.mascota-oso #eyes-normal {
+      transform-origin: 286px 180px;
+      transition: transform 0.08s ease-in-out;
+    }
+.mascota-oso.is-blinking #eyes-normal {
+      transform: scaleY(0.08);
+    }
+.mascota-oso .expr-layer { display: none; }
+.mascota-oso .expr-layer.active { display: inline; }
+.mascota-oso.state-idle #bear-upper {
+      animation: oso_idleBreathe calc(3.6s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-idle #bear-head {
+      animation: oso_idleHead calc(3.6s / var(--anim-speed)) ease-in-out infinite 0.22s;
+    }
+.mascota-oso.state-idle #bear-scarf-tail {
+      animation: oso_idleScarf calc(3.6s / var(--anim-speed)) ease-in-out infinite 0.38s;
+    }
+.mascota-oso.state-idle #bear-ear-left {
+      animation: oso_earTwitchLeft calc(6.5s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-idle #bear-ear-right {
+      animation: oso_earTwitchRight calc(8s / var(--anim-speed)) ease-in-out infinite 2s;
+    }
+.mascota-oso.state-happy #bear-rig {
+      animation: oso_happyJump calc(0.84s / var(--anim-speed)) cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+    }
+.mascota-oso.state-happy #bear-shadow {
+      animation: oso_happyShadow calc(0.84s / var(--anim-speed)) cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+    }
+.mascota-oso.state-happy #bear-arm-left {
+      animation: oso_happyArmLeft calc(0.42s / var(--anim-speed)) ease-in-out infinite alternate;
+    }
+.mascota-oso.state-happy #bear-arm-right {
+      animation: oso_happyArmRight calc(0.42s / var(--anim-speed)) ease-in-out infinite alternate;
+    }
+.mascota-oso.state-happy #bear-scarf-tail {
+      animation: oso_happyScarf calc(0.42s / var(--anim-speed)) ease-in-out infinite alternate 0.08s;
+    }
+.mascota-oso.state-happy #bear-ear-left {
+      animation: oso_happyEarLeft calc(0.84s / var(--anim-speed)) ease-in-out infinite 0.06s;
+    }
+.mascota-oso.state-happy #bear-ear-right {
+      animation: oso_happyEarRight calc(0.84s / var(--anim-speed)) ease-in-out infinite 0.06s;
+    }
+.mascota-oso.state-happy #fx-happy { display: inline !important; }
+.mascota-oso.state-talking #bear-upper {
+      animation: oso_talkBreathe calc(0.88s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-talking #bear-head {
+      animation: oso_talkHead calc(0.88s / var(--anim-speed)) ease-in-out infinite 0.08s;
+    }
+.mascota-oso.state-talking #bear-arm-left {
+      animation: oso_talkArmLeft calc(0.88s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-talking #brow-left, .mascota-oso.state-talking #brow-right {
+      animation: oso_talkBrows calc(0.88s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-talking #mouth-talk-anim {
+      transform-origin: 298px 236px;
+      animation: oso_lipSyncMouth calc(0.24s / var(--anim-speed)) ease-in-out infinite alternate;
+    }
+.mascota-oso.state-talking #bear-scarf-tail {
+      animation: oso_idleScarf calc(1.2s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-thinking #bear-upper {
+      animation: oso_thinkBreathe calc(4.4s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-thinking #bear-head {
+      animation: oso_thinkHead calc(4.4s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-thinking #bear-arm-left {
+      transform: rotate(-52deg) translate(22px, -18px);
+    }
+.mascota-oso.state-thinking #brow-left {
+      transform: translateY(-6px) rotate(-10deg);
+    }
+.mascota-oso.state-thinking #brow-right {
+      transform: translateY(3px) rotate(8deg);
+    }
+.mascota-oso.state-thinking #fx-thinking { display: inline !important; }
+.mascota-oso.state-surprised #bear-rig {
+      animation: oso_surpriseHop calc(0.62s / var(--anim-speed)) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+.mascota-oso.state-surprised #bear-arm-left {
+      transform: rotate(22deg) translateY(-6px);
+    }
+.mascota-oso.state-surprised #bear-arm-right {
+      transform: rotate(-22deg) translateY(-6px);
+    }
+.mascota-oso.state-surprised #brow-left {
+      transform: translateY(-8px) rotate(-6deg);
+    }
+.mascota-oso.state-surprised #brow-right {
+      transform: translateY(-8px) rotate(6deg);
+    }
+.mascota-oso.state-surprised #fx-surprised { display: inline !important; }
+.mascota-oso.state-sleeping #bear-upper {
+      animation: oso_sleepBreathe calc(5.0s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-oso.state-sleeping #bear-head {
+      animation: oso_sleepHead calc(5.0s / var(--anim-speed)) ease-in-out infinite 0.3s;
+    }
+.mascota-oso.state-sleeping #bear-ear-left {
+      transform: rotate(-10deg) translateY(3px);
+    }
+.mascota-oso.state-sleeping #bear-ear-right {
+      transform: rotate(10deg) translateY(3px);
+    }
+.mascota-oso.state-sleeping #brow-left {
+      transform: translateY(4px) rotate(6deg);
+    }
+.mascota-oso.state-sleeping #brow-right {
+      transform: translateY(4px) rotate(-6deg);
+    }
+.mascota-oso.state-sleeping #fx-sleep { display: inline !important; }
+.mascota-oso.is-petted #bear-rig {
+      animation: oso_petHop calc(0.55s / var(--anim-speed)) cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+@keyframes oso_idleBreathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.018, 0.985) translateY(2px); }
+    }
+@keyframes oso_idleHead {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      50%      { transform: rotate(1.4deg) translateY(2px); }
+    }
+@keyframes oso_idleScarf {
+      0%, 100% { transform: rotate(-2deg); }
+      50%      { transform: rotate(3.5deg); }
+    }
+@keyframes oso_earTwitchLeft {
+      0%, 88%, 100% { transform: rotate(0deg); }
+      92% { transform: rotate(-8deg); }
+      96% { transform: rotate(2deg); }
+    }
+@keyframes oso_earTwitchRight {
+      0%, 90%, 100% { transform: rotate(0deg); }
+      94% { transform: rotate(8deg); }
+      97% { transform: rotate(-2deg); }
+    }
+@keyframes oso_happyJump {
+      0%, 100% { transform: translateY(0) scale(1.04, 0.94); }
+      22%      { transform: translateY(-26px) scale(0.95, 1.06); }
+      52%      { transform: translateY(-32px) scale(1, 1.02); }
+      82%      { transform: translateY(0) scale(1.05, 0.93); }
+    }
+@keyframes oso_happyShadow {
+      0%, 100% { transform: scale(1.06); opacity: 0.16; }
+      48%      { transform: scale(0.72); opacity: 0.08; }
+    }
+@keyframes oso_happyArmLeft {
+      0%   { transform: rotate(75deg) translate(-6px, -10px); }
+      100% { transform: rotate(102deg) translate(-10px, -14px); }
+    }
+@keyframes oso_happyArmRight {
+      0%   { transform: rotate(-72deg) translate(6px, -10px); }
+      100% { transform: rotate(-98deg) translate(10px, -14px); }
+    }
+@keyframes oso_happyScarf {
+      0%   { transform: rotate(-5deg); }
+      100% { transform: rotate(12deg); }
+    }
+@keyframes oso_happyEarLeft {
+      0%, 100% { transform: rotate(0deg); }
+      45%      { transform: rotate(-8deg); }
+    }
+@keyframes oso_happyEarRight {
+      0%, 100% { transform: rotate(0deg); }
+      45%      { transform: rotate(8deg); }
+    }
+@keyframes oso_talkBreathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.015, 0.988) translateY(-2px); }
+    }
+@keyframes oso_talkHead {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50%      { transform: rotate(2.6deg) translateY(-2.5px); }
+    }
+@keyframes oso_talkArmLeft {
+      0%, 100% { transform: rotate(8deg); }
+      50%      { transform: rotate(34deg) translateY(-4px); }
+    }
+@keyframes oso_talkBrows {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-3px); }
+    }
+@keyframes oso_lipSyncMouth {
+      0%   { transform: scale(0.88, 0.42); }
+      100% { transform: scale(1.06, 1.12); }
+    }
+@keyframes oso_thinkBreathe {
+      0%, 100% { transform: scale(1, 1); }
+      50%      { transform: scale(1.012, 0.99); }
+    }
+@keyframes oso_thinkHead {
+      0%, 100% { transform: rotate(-7deg) translate(-4px, 2px); }
+      50%      { transform: rotate(-10deg) translate(-5px, 4px); }
+    }
+@keyframes oso_surpriseHop {
+      0%   { transform: translateY(0) scale(1, 1); }
+      25%  { transform: translateY(-20px) scale(0.94, 1.07); }
+      65%  { transform: translateY(2px) scale(1.04, 0.96); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+@keyframes oso_sleepBreathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.03, 0.96) translateY(4px); }
+    }
+@keyframes oso_sleepHead {
+      0%, 100% { transform: translateY(5px) rotate(4deg); }
+      50%      { transform: translateY(10px) rotate(7deg); }
+    }
+@keyframes oso_petHop {
+      0%   { transform: translateY(0) scale(1, 1); }
+      25%  { transform: translateY(4px) scale(1.06, 0.92); }
+      60%  { transform: translateY(-20px) scale(0.96, 1.05); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+@keyframes oso_floatUpFade {
+      0%   { opacity: 0; transform: translateY(10px) scale(0.6); }
+      25%  { opacity: 1; transform: translateY(-8px) scale(1); }
+      100% { opacity: 0; transform: translateY(-54px) scale(1.1); }
+    }
+.mascota-oso .p-float-1 { animation: oso_floatUpFade calc(2.2s / var(--anim-speed)) ease-in-out infinite; }
+.mascota-oso .p-float-2 { animation: oso_floatUpFade calc(2.2s / var(--anim-speed)) ease-in-out infinite 0.72s; }
+.mascota-oso .p-float-3 { animation: oso_floatUpFade calc(2.2s / var(--anim-speed)) ease-in-out infinite 1.44s; }
+@keyframes oso_popSparkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0deg); }
+      50%      { opacity: 1; transform: scale(1.15) rotate(22deg); }
+    }
+.mascota-oso .sp-1 { transform-origin: 92px 134px;  animation: oso_popSparkle calc(1.0s / var(--anim-speed)) ease-in-out infinite; }
+.mascota-oso .sp-2 { transform-origin: 424px 124px; animation: oso_popSparkle calc(1.0s / var(--anim-speed)) ease-in-out infinite 0.35s; }
+.mascota-oso .sp-3 { transform-origin: 432px 264px; animation: oso_popSparkle calc(1.0s / var(--anim-speed)) ease-in-out infinite 0.65s; }
+@keyframes oso_thinkBob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-7px); }
+    }
+.mascota-oso .anim-think { animation: oso_thinkBob calc(2.1s / var(--anim-speed)) ease-in-out infinite; }
+@keyframes oso_mistDrift {
+      0%, 100% { transform: translateX(-18px); opacity: 0.45; }
+      50%      { transform: translateX(18px); opacity: 0.72; }
+    }
+.mascota-oso .mist-a { animation: oso_mistDrift 8s ease-in-out infinite; }
+@keyframes oso_twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50%      { opacity: 1; transform: scale(1.2); }
+    }
+.mascota-oso .star-t { animation: oso_twinkle 2.8s ease-in-out infinite; }
+
+/* ==========================================================================
+   MASCOTA 3: GALLITO DE LAS ROCAS — ESTILOS Y ANIMACIONES ORGÁNICAS (6 EMOCIONES)
+   ========================================================================== */
+.mascota-gallito #gallito-root {
+      transform-origin: 268px 468px;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito #gallito-shadow {
+      transform-origin: 268px 468px;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+.mascota-gallito #gallito-upper {
+      transform-origin: 275px 380px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito #gallito-tail {
+      transform-origin: 200px 385px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito #gallito-wing-left {
+      transform-origin: 215px 285px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito #gallito-wing-right {
+      transform-origin: 350px 285px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito #scarf-tail {
+      transform-origin: 316px 266px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito #gallito-head {
+      transform-origin: 280px 255px;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito #gallito-crest {
+      transform-origin: 260px 155px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito #brow-left, .mascota-gallito #brow-right {
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+.mascota-gallito .pupil {
+      transition: transform 0.1s ease-out;
+    }
+.mascota-gallito #eyes-normal {
+      transform-origin: 294px 186px;
+      transition: transform 0.08s ease-in-out;
+    }
+.mascota-gallito.is-blinking #eyes-normal {
+      transform: scaleY(0.08);
+    }
+.mascota-gallito .expr-layer { display: none; }
+.mascota-gallito .expr-layer.active { display: inline; }
+.mascota-gallito.state-idle #gallito-upper {
+      animation: gallito_idleBreathe calc(3.6s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-idle #gallito-head {
+      animation: gallito_idleHead calc(3.6s / var(--anim-speed)) ease-in-out infinite 0.22s;
+    }
+.mascota-gallito.state-idle #gallito-crest {
+      animation: gallito_idleCrest calc(3.6s / var(--anim-speed)) ease-in-out infinite 0.35s;
+    }
+.mascota-gallito.state-idle #gallito-tail {
+      animation: gallito_idleTail calc(4.2s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-idle #scarf-tail {
+      animation: gallito_idleScarf calc(3.6s / var(--anim-speed)) ease-in-out infinite 0.38s;
+    }
+.mascota-gallito.state-happy #gallito-root {
+      animation: gallito_happyJump calc(0.82s / var(--anim-speed)) cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+    }
+.mascota-gallito.state-happy #gallito-shadow {
+      animation: gallito_happyShadow calc(0.82s / var(--anim-speed)) cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+    }
+.mascota-gallito.state-happy #gallito-wing-left {
+      animation: gallito_happyWingFlap calc(0.41s / var(--anim-speed)) ease-in-out infinite alternate;
+    }
+.mascota-gallito.state-happy #gallito-tail {
+      animation: gallito_happyTailWag calc(0.36s / var(--anim-speed)) ease-in-out infinite alternate;
+    }
+.mascota-gallito.state-happy #gallito-crest {
+      animation: gallito_happyCrestBounce calc(0.82s / var(--anim-speed)) ease-in-out infinite 0.08s;
+    }
+.mascota-gallito.state-happy #scarf-tail {
+      animation: gallito_happyScarfBounce calc(0.41s / var(--anim-speed)) ease-in-out infinite alternate 0.1s;
+    }
+.mascota-gallito.state-happy #fx-happy { display: inline !important; }
+.mascota-gallito.state-talking #gallito-upper {
+      animation: gallito_talkBreathe calc(0.85s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-talking #gallito-head {
+      animation: gallito_talkHeadNod calc(0.85s / var(--anim-speed)) ease-in-out infinite 0.06s;
+    }
+.mascota-gallito.state-talking #gallito-wing-left {
+      animation: gallito_talkWingAccent calc(0.85s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-talking #brow-left, .mascota-gallito.state-talking #brow-right {
+      animation: gallito_talkBrows calc(0.85s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-talking #talk-jaw {
+      transform-origin: 300px 206px;
+      animation: gallito_lipSyncJaw calc(0.24s / var(--anim-speed)) ease-in-out infinite alternate;
+    }
+.mascota-gallito.state-talking #scarf-tail {
+      animation: gallito_idleScarf calc(1.1s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-talking #fx-notes { display: inline !important; }
+.mascota-gallito.state-thinking #gallito-upper {
+      animation: gallito_thinkBreathe calc(4.4s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-thinking #gallito-head {
+      animation: gallito_thinkHeadTilt calc(4.4s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-thinking #brow-left {
+      transform: translateY(-6px) rotate(-10deg);
+    }
+.mascota-gallito.state-thinking #brow-right {
+      transform: translateY(3px) rotate(8deg);
+    }
+.mascota-gallito.state-thinking #gallito-tail {
+      animation: gallito_thinkTail calc(4.8s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-thinking #fx-thinking { display: inline !important; }
+.mascota-gallito.state-surprised #gallito-root {
+      animation: gallito_surpriseStartle calc(0.62s / var(--anim-speed)) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+.mascota-gallito.state-surprised #gallito-crest {
+      animation: gallito_surpriseCrest calc(0.22s / var(--anim-speed)) ease-in-out 3 alternate;
+    }
+.mascota-gallito.state-surprised #gallito-wing-left {
+      animation: gallito_surpriseWing calc(0.22s / var(--anim-speed)) ease-in-out 3 alternate;
+    }
+.mascota-gallito.state-surprised #brow-left {
+      transform: translateY(-9px) rotate(-6deg);
+    }
+.mascota-gallito.state-surprised #brow-right {
+      transform: translateY(-9px) rotate(6deg);
+    }
+.mascota-gallito.state-surprised #fx-surprised { display: inline !important; }
+.mascota-gallito.state-sleeping #gallito-upper {
+      animation: gallito_sleepBreathe calc(5.0s / var(--anim-speed)) ease-in-out infinite;
+    }
+.mascota-gallito.state-sleeping #gallito-head {
+      animation: gallito_sleepHeadDroop calc(5.0s / var(--anim-speed)) ease-in-out infinite 0.3s;
+    }
+.mascota-gallito.state-sleeping #gallito-tail {
+      transform: rotate(-8deg);
+    }
+.mascota-gallito.state-sleeping #brow-left {
+      transform: translateY(4px) rotate(5deg);
+    }
+.mascota-gallito.state-sleeping #brow-right {
+      transform: translateY(4px) rotate(-5deg);
+    }
+.mascota-gallito.state-sleeping #fx-sleep { display: inline !important; }
+.mascota-gallito.is-petted #gallito-root {
+      animation: gallito_petHop calc(0.55s / var(--anim-speed)) cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+@keyframes gallito_idleBreathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.018, 0.985) translateY(2px); }
+    }
+@keyframes gallito_idleHead {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      50%      { transform: rotate(1.5deg) translateY(2px); }
+    }
+@keyframes gallito_idleCrest {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(-1.8deg); }
+    }
+@keyframes gallito_idleTail {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50%      { transform: rotate(5.5deg); }
+    }
+@keyframes gallito_idleScarf {
+      0%, 100% { transform: rotate(-2deg); }
+      50%      { transform: rotate(3.5deg); }
+    }
+@keyframes gallito_happyJump {
+      0%, 100% { transform: translateY(0) scale(1.04, 0.94); }
+      22%      { transform: translateY(-28px) scale(0.95, 1.06); }
+      52%      { transform: translateY(-33px) scale(1, 1.02); }
+      82%      { transform: translateY(0) scale(1.05, 0.93); }
+    }
+@keyframes gallito_happyShadow {
+      0%, 100% { transform: scale(1.06); opacity: 0.16; }
+      48%      { transform: scale(0.7); opacity: 0.08; }
+    }
+@keyframes gallito_happyWingFlap {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(24deg) translateY(-4px); }
+    }
+@keyframes gallito_happyTailWag {
+      0%   { transform: rotate(-7deg); }
+      100% { transform: rotate(12deg); }
+    }
+@keyframes gallito_happyCrestBounce {
+      0%, 100% { transform: scale(1, 1) rotate(0deg); }
+      45%      { transform: scale(1.03, 1.05) rotate(-3deg); }
+    }
+@keyframes gallito_happyScarfBounce {
+      0%   { transform: rotate(-5deg); }
+      100% { transform: rotate(10deg); }
+    }
+@keyframes gallito_talkBreathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.016, 0.986) translateY(-2px); }
+    }
+@keyframes gallito_talkHeadNod {
+      0%, 100% { transform: rotate(-2deg) translateY(0); }
+      50%      { transform: rotate(2.8deg) translateY(-3px); }
+    }
+@keyframes gallito_talkWingAccent {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(8deg) translateY(-2px); }
+    }
+@keyframes gallito_talkBrows {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-3px); }
+    }
+@keyframes gallito_lipSyncJaw {
+      0%   { transform: rotate(-14deg) scaleY(0.32); }
+      100% { transform: rotate(6deg) scaleY(1.08); }
+    }
+@keyframes gallito_thinkBreathe {
+      0%, 100% { transform: scale(1, 1); }
+      50%      { transform: scale(1.012, 0.99); }
+    }
+@keyframes gallito_thinkHeadTilt {
+      0%, 100% { transform: rotate(-8deg) translate(-4px, 2px); }
+      50%      { transform: rotate(-11deg) translate(-5px, 4px); }
+    }
+@keyframes gallito_thinkTail {
+      0%, 100% { transform: rotate(-2deg); }
+      50%      { transform: rotate(2.5deg); }
+    }
+@keyframes gallito_surpriseStartle {
+      0%   { transform: translateY(0) scale(1, 1); }
+      25%  { transform: translateY(-22px) scale(0.94, 1.07); }
+      65%  { transform: translateY(2px) scale(1.04, 0.96); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+@keyframes gallito_surpriseCrest {
+      0%   { transform: scale(1, 1) rotate(0deg); }
+      100% { transform: scale(1.04, 1.09) rotate(-3deg); }
+    }
+@keyframes gallito_surpriseWing {
+      0%   { transform: rotate(0deg); }
+      100% { transform: rotate(16deg); }
+    }
+@keyframes gallito_sleepBreathe {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50%      { transform: scale(1.03, 0.96) translateY(4px); }
+    }
+@keyframes gallito_sleepHeadDroop {
+      0%, 100% { transform: translateY(6px) rotate(5deg); }
+      50%      { transform: translateY(11px) rotate(8deg); }
+    }
+@keyframes gallito_petHop {
+      0%   { transform: translateY(0) scale(1, 1); }
+      25%  { transform: translateY(4px) scale(1.06, 0.92); }
+      60%  { transform: translateY(-22px) scale(0.96, 1.05); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+@keyframes gallito_floatUpFade {
+      0%   { opacity: 0; transform: translateY(10px) scale(0.6); }
+      25%  { opacity: 1; transform: translateY(-8px) scale(1); }
+      100% { opacity: 0; transform: translateY(-54px) scale(1.1); }
+    }
+.mascota-gallito .p-float-1 { animation: gallito_floatUpFade calc(2.1s / var(--anim-speed)) ease-in-out infinite; }
+.mascota-gallito .p-float-2 { animation: gallito_floatUpFade calc(2.1s / var(--anim-speed)) ease-in-out infinite 0.7s; }
+.mascota-gallito .p-float-3 { animation: gallito_floatUpFade calc(2.1s / var(--anim-speed)) ease-in-out infinite 1.4s; }
+@keyframes gallito_popSparkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0deg); }
+      50%      { opacity: 1; transform: scale(1.15) rotate(22deg); }
+    }
+.mascota-gallito .sp-1 { transform-origin: 120px 104px; animation: gallito_popSparkle calc(1.0s / var(--anim-speed)) ease-in-out infinite; }
+.mascota-gallito .sp-2 { transform-origin: 416px 118px; animation: gallito_popSparkle calc(1.0s / var(--anim-speed)) ease-in-out infinite 0.35s; }
+.mascota-gallito .sp-3 { transform-origin: 426px 260px; animation: gallito_popSparkle calc(1.0s / var(--anim-speed)) ease-in-out infinite 0.65s; }
+@keyframes gallito_thinkBob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-7px); }
+    }
+.mascota-gallito .anim-think { animation: gallito_thinkBob calc(2.1s / var(--anim-speed)) ease-in-out infinite; }
+@keyframes gallito_cloudDrift {
+      0%   { transform: translateX(-50px); }
+      100% { transform: translateX(560px); }
+    }
+.mascota-gallito .cloud-a { animation: gallito_cloudDrift 34s linear infinite; }
+.mascota-gallito .cloud-b { animation: gallito_cloudDrift 24s linear infinite -12s; }
+@keyframes gallito_mistDrift {
+      0%, 100% { transform: translateX(-18px); opacity: 0.45; }
+      50%      { transform: translateX(18px); opacity: 0.72; }
+    }
+.mascota-gallito .mist-a { animation: gallito_mistDrift 8s ease-in-out infinite; }
+@keyframes gallito_twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50%      { opacity: 1; transform: scale(1.2); }
+    }
+.mascota-gallito .star-t { animation: gallito_twinkle 2.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mascota-zorro *,
+  .mascota-oso *,
+  .mascota-gallito *,
+  .mascota-burbuja {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

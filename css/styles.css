@@ -4,12 +4,13 @@
    ========================================================================== */
 
 :root {
-  --color-fondo: #f8fafc;
+  --color-fondo: #f5f7f9;
+  --color-fondo-gradiente: linear-gradient(180deg, #f7f9fc 0%, #f1f5f4 100%);
   --color-superficie: #ffffff;
-  --color-tarjeta-hover: #f0f6ff;
-  --color-texto: #0f172a;
+  --color-tarjeta-hover: #eff6ff;
+  --color-texto: #1e293b;
   --color-texto-secundario: #475569;
-  --color-borde: #0f172a;
+  --color-borde: #334155;
   --color-borde-claro: #cbd5e1;
 
   --color-deshabilitado: #e2e8f0;
@@ -17,17 +18,18 @@
 
   --color-primario: #2563eb;
   --color-primario-resaltado: #1d4ed8;
-  --color-exito: #166534;
-  --color-exito-fondo: #dcfce7;
-  --color-exito-claro: #f0fdf4;
-  --color-ayuda: #ea580c;
-  --color-ayuda-pulso: #f97316;
-  --color-casilla-vacia: #f1f5f9;
-  --color-capa-oscura: rgba(15, 23, 42, 0.72);
+  --color-exito: #15803d;
+  --color-exito-fondo: #e8f8ef;
+  --color-exito-claro: #f2fbf6;
+  --color-ayuda: #d97706;
+  --color-ayuda-pulso: #ea580c;
+  --color-casilla-vacia: #f4f7fa;
+  --color-capa-oscura: rgba(15, 23, 42, 0.58);
 
-  --fuente-sistema: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-  --radio-tarjeta: 14px;
-  --radio-panel: 20px;
+  --fuente-sistema: "Segoe UI", "Nunito", system-ui, -apple-system, Arial, sans-serif;
+  --radio-tarjeta: 16px;
+  --radio-panel: 24px;
+  --sombra-suave: 0 10px 28px rgba(30, 41, 59, 0.07);
 }
 
 *,
@@ -42,7 +44,7 @@ body {
   padding: 0;
   width: 100%;
   min-height: 100dvh;
-  background-color: var(--color-fondo);
+  background: var(--color-fondo-gradiente);
   color: var(--color-texto);
   font-family: var(--fuente-sistema);
   -webkit-font-smoothing: antialiased;
@@ -1688,9 +1690,9 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  box-shadow: 0 18px 46px rgba(22, 101, 52, 0.18);
+  box-shadow: 0 18px 46px rgba(22, 101, 52, 0.14);
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .emblema-trofeo {
@@ -1936,25 +1938,46 @@ body {
 }
 
 /* ==========================================================================
-   MASCOTA ANIMADA POR FRAMES
+   SLOTS DE MASCOTA SVG TRANSPARENTE + RESUMEN DE APRENDIZAJE LOCAL
    ========================================================================== */
-.mascota-sprite {
-  display: block;
-  object-fit: contain;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.12));
-}
-
 .mascota-portada-wrap {
   display: flex;
   justify-content: center;
-  margin: -6px 0 -8px;
+  width: 100%;
+  padding-top: 48px;
+  margin: 0;
 }
 
-.mascota-portada {
-  width: clamp(170px, 34vw, 240px);
-  height: clamp(170px, 34vw, 240px);
-  animation: flotarSuave 3s ease-in-out infinite;
+.mascota-slot-portada {
+  width: clamp(190px, 36vw, 240px);
+  height: clamp(190px, 36vw, 240px);
+}
+
+.selector-mascotas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-mascota-opcion {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--color-borde-claro);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.btn-mascota-opcion.activa {
+  border-color: var(--color-primario);
+  background: var(--color-tarjeta-hover);
+  color: var(--color-primario);
 }
 
 .bienvenida-hero-fila {
@@ -1963,15 +1986,16 @@ body {
   justify-content: center;
   gap: clamp(12px, 2.5vw, 24px);
   flex-wrap: wrap;
+  padding-top: 44px;
 }
 
 .bienvenida-hero-textos {
   text-align: center;
 }
 
-.mascota-bienvenida {
-  width: clamp(145px, 28vw, 200px);
-  height: clamp(145px, 28vw, 200px);
+.mascota-slot-bienvenida {
+  width: clamp(150px, 28vw, 200px);
+  height: clamp(150px, 28vw, 200px);
   flex-shrink: 0;
 }
 
@@ -1981,35 +2005,31 @@ body {
   justify-content: center;
   gap: 16px;
   flex-wrap: wrap;
+  padding-top: 42px;
 }
 
-.mascota-juego {
-  width: clamp(115px, 20vw, 160px);
-  height: clamp(115px, 20vw, 160px);
+.mascota-slot-juego {
+  width: clamp(120px, 22vw, 155px);
+  height: clamp(120px, 22vw, 155px);
   flex-shrink: 0;
-  transition: transform 0.2s ease;
 }
 
-.mascota-juego[data-estado-mascota="celebrar"] {
-  transform: scale(1.1);
-}
-
-.mascota-victoria {
-  width: clamp(150px, 28vw, 210px);
-  height: clamp(150px, 28vw, 210px);
-  margin: -6px 0 -4px;
+.mascota-slot-victoria {
+  width: clamp(160px, 30vw, 205px);
+  height: clamp(160px, 30vw, 205px);
+  margin-top: 42px;
 }
 
 .emblema-mascota-final {
-  width: clamp(190px, 36vw, 260px);
-  height: clamp(190px, 36vw, 260px);
+  width: clamp(185px, 34vw, 235px);
+  height: clamp(185px, 34vw, 235px);
+  margin-top: 42px;
 }
 
-.mascota-final {
+.mascota-slot-final {
   position: relative;
   width: 100%;
   height: 100%;
-  animation: reboteTrofeo 1.6s ease-in-out infinite;
 }
 
 .modal-cabecera-con-mascota {
@@ -2018,12 +2038,75 @@ body {
   justify-content: center;
   gap: 16px;
   text-align: left;
+  padding-top: 42px;
 }
 
-.mascota-pista {
-  width: clamp(120px, 22vw, 165px);
-  height: clamp(120px, 22vw, 165px);
+.mascota-slot-pista {
+  width: clamp(120px, 22vw, 155px);
+  height: clamp(120px, 22vw, 155px);
   flex-shrink: 0;
+}
+
+.badge-mascota-tema {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--color-tarjeta-hover);
+  border: 1.5px solid var(--color-primario);
+  color: var(--color-primario);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+/* Resumen tranquilo de aprendizaje adaptativo local */
+.resumen-aprendizaje-local {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 540px;
+  margin: 4px 0 8px;
+}
+
+.metrica-chip {
+  background: var(--color-casilla-vacia);
+  border: 2px solid var(--color-borde-claro);
+  border-radius: 14px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.metrica-chip strong {
+  font-size: clamp(1.2rem, 2.8vw, 1.55rem);
+  font-weight: 900;
+  color: var(--color-primario);
+  line-height: 1.1;
+}
+
+.metrica-chip span {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--color-texto-secundario);
+}
+
+.btn-texto-sutil {
+  margin-top: 4px;
+  background: transparent;
+  border: none;
+  color: var(--color-texto-secundario);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
+.btn-texto-sutil:hover {
+  color: var(--color-primario);
 }
 
 @media (max-width: 540px) {
@@ -2031,6 +2114,10 @@ body {
     flex-direction: column;
     text-align: center;
     gap: 8px;
+  }
+
+  .resumen-aprendizaje-local {
+    grid-template-columns: 1fr;
   }
 }
 

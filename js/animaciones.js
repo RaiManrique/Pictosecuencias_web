@@ -5,13 +5,12 @@
 import { rutaPictograma } from "./config.js";
 
 const COLORES_CONFETI = [
-  "#2563eb",
-  "#16a34a",
-  "#ea580c",
-  "#facc15",
-  "#ec4899",
-  "#06b6d4",
-  "#8b5cf6",
+  "#60a5fa",
+  "#4ade80",
+  "#fbbf24",
+  "#fb923c",
+  "#a78bfa",
+  "#38bdf8",
 ];
 
 /**
@@ -44,8 +43,8 @@ export class MotorCelebracion {
   lanzarConfetiBreve() {
     this.detener();
     this.modoContinuo = false;
-    this._crearRafagaConfeti(this.ancho * 0.25, this.alto * 0.35, 42);
-    this._crearRafagaConfeti(this.ancho * 0.75, this.alto * 0.35, 42);
+    this._crearRafagaConfeti(this.ancho * 0.28, this.alto * 0.35, 22);
+    this._crearRafagaConfeti(this.ancho * 0.72, this.alto * 0.35, 22);
     this._iniciarBucle();
   }
 
@@ -53,18 +52,14 @@ export class MotorCelebracion {
     this.detener();
     this.modoContinuo = true;
 
-    // Estallido inicial generoso
-    this._crearRafagaConfeti(this.ancho * 0.2, this.alto * 0.3, 55);
-    this._crearRafagaConfeti(this.ancho * 0.5, this.alto * 0.22, 65);
-    this._crearRafagaConfeti(this.ancho * 0.8, this.alto * 0.3, 55);
+    // Estallido inicial suave (baja sobrecarga sensorial para Kallpa)
+    this._crearRafagaConfeti(this.ancho * 0.25, this.alto * 0.3, 24);
+    this._crearRafagaConfeti(this.ancho * 0.75, this.alto * 0.3, 24);
 
     this.intervaloFuegos = window.setInterval(() => {
       if (!this.modoContinuo) return;
-      const x = this.ancho * (0.15 + Math.random() * 0.7);
-      const y = this.alto * (0.14 + Math.random() * 0.36);
-      this._crearFuegoArtificial(x, y, 36);
-      this._crearLluviaConfeti(16);
-    }, 850);
+      this._crearLluviaConfeti(10);
+    }, 1150);
 
     this._iniciarBucle();
   }

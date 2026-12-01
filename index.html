@@ -10,6 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./assets/upc.png" />
   <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/mascotas_svg.css" />
 </head>
 <body>
   <!-- Lienzo de partículas para confeti y fuegos artificiales (60 FPS) -->
@@ -62,8 +63,10 @@
         </div>
 
         <div class="mascota-portada-wrap">
-          <img src="./assets/mascota/frames/saludo_0.png" alt="Mascota de PictoSecuencias saludando" class="mascota-sprite mascota-portada" />
+          <div id="mascota-slot-portada" class="mascota-svg-slot mascota-slot-portada"></div>
         </div>
+
+        <div id="selector-mascotas" class="selector-mascotas oculto" aria-label="Elegir mascota acompañante"></div>
 
         <h1 id="titulo-portada" class="portada-titulo">
           Picto<span>Secuencias</span>
@@ -109,7 +112,7 @@
         </div>
 
         <div class="bienvenida-hero-fila anim-entrada" style="--retardo: 0.14s">
-          <img src="./assets/mascota/frames/saludo_0.png" alt="Mascota de PictoSecuencias dando la bienvenida" class="mascota-sprite mascota-bienvenida" />
+          <div id="mascota-slot-bienvenida" class="mascota-svg-slot mascota-slot-bienvenida"></div>
           <div class="bienvenida-hero-textos">
             <h1 id="titulo-bienvenida" class="titulo-hero">
               ¡Bienvenido a <span>PictoSecuencias</span>!
@@ -328,7 +331,7 @@
       <div class="tablero-juego-panel">
         <div class="cabecera-juego">
           <div class="cabecera-juego-superior">
-            <img src="./assets/mascota/frames/idle_0.png" alt="Mascota acompañando el reto" class="mascota-sprite mascota-juego" />
+            <div id="mascota-slot-juego" class="mascota-svg-slot mascota-slot-juego"></div>
             <div class="cabecera-juego-info">
               <h2 id="titulo-turno" class="titulo-turno">Tu Turno | Reto 1 de 5</h2>
               <p class="instruccion-juego">
@@ -385,7 +388,7 @@
       </div>
 
       <div class="panel-victoria">
-        <img src="./assets/mascota/frames/celebrar_3.png" alt="Mascota celebrando" class="mascota-sprite mascota-victoria" />
+        <div id="mascota-slot-victoria" class="mascota-svg-slot mascota-slot-victoria"></div>
         <div class="badge-victoria">¡MUY BIEN! ORACIÓN COMPLETADA</div>
         <p id="texto-oracion-completada" class="oracion-completada">"El caballo come pasto"</p>
 
@@ -415,7 +418,7 @@
       <div class="panel-celebracion-final">
         <div class="emblema-trofeo emblema-mascota-final">
           <div class="destello-estrellas" aria-hidden="true"></div>
-          <img src="./assets/mascota/frames/celebrar_3.png" alt="Mascota festejando el fin del juego" class="mascota-sprite mascota-final" />
+          <div id="mascota-slot-final" class="mascota-svg-slot mascota-slot-final"></div>
         </div>
 
         <span class="cinta-logro">¡MISIÓN CUMPLIDA!</span>
@@ -434,6 +437,21 @@
           <!-- Mini pictogramas animados de la temática completada -->
         </div>
 
+        <div id="resumen-aprendizaje-local" class="resumen-aprendizaje-local" aria-label="Resumen de aprendizaje de la sesión">
+          <div class="metrica-chip">
+            <strong id="metrica-autonomos">0</strong>
+            <span>Aciertos sin pista</span>
+          </div>
+          <div class="metrica-chip">
+            <strong id="metrica-pistas">0</strong>
+            <span>Pistas usadas</span>
+          </div>
+          <div class="metrica-chip">
+            <strong id="metrica-adaptaciones">0</strong>
+            <span>Ajustes IA local</span>
+          </div>
+        </div>
+
         <div class="acciones-celebracion-final">
           <button id="btn-audio-final" class="btn btn-secundario" type="button">
             ESCUCHAR FELICITACIÓN
@@ -445,6 +463,10 @@
             VOLVER AL INICIO
           </button>
         </div>
+
+        <button id="btn-reiniciar-ia-local" class="btn-texto-sutil" type="button">
+          Restablecer aprendizaje local del Tutor IA
+        </button>
       </div>
     </section>
   </main>
@@ -455,7 +477,7 @@
   <div id="modal-pista" class="modal-capa oculto" role="dialog" aria-modal="true" aria-labelledby="modal-pista-cabecera">
     <div class="modal-caja">
       <div class="modal-cabecera-con-mascota">
-        <img src="./assets/mascota/frames/apoyo_3.png" alt="Mascota ofreciendo ayuda" class="mascota-sprite mascota-pista" />
+        <div id="mascota-slot-pista" class="mascota-svg-slot mascota-slot-pista"></div>
         <div>
           <div id="modal-pista-cabecera" class="modal-cabecera">PISTA NIVEL 2: APOYO VISUAL CAA</div>
           <p id="modal-pista-pregunta" class="modal-pregunta">¿Quién realiza la acción?</p>

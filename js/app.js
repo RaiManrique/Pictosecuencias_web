@@ -17,6 +17,7 @@ import { AgenteQLearning, BaselineHeuristico } from "./ia_models.js";
 import { GestorAudio } from "./audio.js";
 import { MotorCelebracion, ControladorTutorialAnimado } from "./animaciones.js";
 import { ControladorMascota } from "./mascota.js";
+import { CATALOGO_MASCOTAS, MASCOTA_POR_TEMATICA } from "./mascotas_catalogo.js";
 
 class PictoSecuenciasApp {
   constructor() {
@@ -44,6 +45,12 @@ class PictoSecuenciasApp {
     this.intentosFallidosCasilla = 0;
     this.nivelPistaActual = 0;
     this.tarjetaDistractoraBloqueada = null;
+    this.ultimaAccionTutor = ACCION_ESPERAR;
+    this.avisoInactividadMostrado = false;
+
+    // Métricas de sesión para aprendizaje adaptativo local
+    this.aciertosAutonomosSesion = 0;
+    this.pistasUsadasSesion = 0;
 
     // Estado de arrastre (Pointer Events: táctil + ratón)
     this.arrastre = null;
@@ -54,7 +61,7 @@ class PictoSecuenciasApp {
     this.mascota = new ControladorMascota();
 
     this._enlazarElementos();
-    this.mascota.registrarImagenes(Array.from(document.querySelectorAll(".mascota-sprite")));
+    this._renderizarSelectorMascotas();
     this._enlazarEventosGlobales();
     this._iniciarBucleInactividad();
     this._inicializar();
@@ -87,6 +94,17 @@ class PictoSecuenciasApp {
     this.iconoFsSalir = document.getElementById("icono-fs-salir");
     this.textoFs = document.getElementById("texto-fs");
 
+    // Slots de mascota SVG transparente (1 por vista/modal)
+    this.slotsMascota = {
+      portada: document.getElementById("mascota-slot-portada"),
+      bienvenida: document.getElementById("mascota-slot-bienvenida"),
+      juego: document.getElementById("mascota-slot-juego"),
+      victoria: document.getElementById("mascota-slot-victoria"),
+      final: document.getElementById("mascota-slot-final"),
+      pista: document.getElementById("mascota-slot-pista"),
+    };
+    this.selectorMascotas = document.getElementById("selector-mascotas");
+
     // Portada, Bienvenida y Tutorial
     this.btnIniciarPortada = document.getElementById("btn-iniciar-portada");
     this.btnAudioBienvenida = document.getElementById("btn-audio-bienvenida");
@@ -112,9 +130,13 @@ class PictoSecuenciasApp {
     this.btnSiguienteReto = document.getElementById("btn-siguiente-reto");
     this.btnFinalizarJuego = document.getElementById("btn-finalizar-juego");
 
-    // Celebración final
+    // Celebración final y métricas de aprendizaje local
     this.resumenFinalTematica = document.getElementById("resumen-final-tematica");
     this.galeriaFinalPictogramas = document.getElementById("galeria-final-pictogramas");
+    this.metricaAutonomos = document.getElementById("metrica-autonomos");
+    this.metricaPistas = document.getElementById("metrica-pistas");
+    this.metricaAdaptaciones = document.getElementById("metrica-adaptaciones");
+    this.btnReiniciarIaLocal = document.getElementById("btn-reiniciar-ia-local");
     this.btnAudioFinal = document.getElementById("btn-audio-final");
     this.btnOtraTematica = document.getElementById("btn-otra-tematica");
     this.btnVolverInicioFinal = document.getElementById("btn-volver-inicio-final");
@@ -214,6 +236,14 @@ class PictoSecuenciasApp {
       this.cambiarEstado(ESTADOS.PORTADA);
     });
 
+    if (this.btnReiniciarIaLocal) {
+      this.btnReiniciarIaLocal.addEventListener("click", () => {
+        this.agenteQLearning.reiniciarAprendizajeLocal();
+        this._actualizarMetricasFinales();
+        this.mascota.mostrarDialogo("¡Listo! Aprendizaje local restablecido.", 2400);
+      });
+    }
+
     // Modal de pista
     this.btnRepetirPista.addEventListener("click", () => {
       if (this.datosPistaActual) {
@@ -299,22 +329,33 @@ class PictoSecuenciasApp {
 
     if (nuevoEstado === ESTADOS.PORTADA) {
       this.audioMotor.detener();
-      this.mascota.establecerEstado("saludo", { reiniciar: true });
+      this.mascota.montarEn(this.slotsMascota.portada);
+      this.mascota.establecerEstado("wave", {
+        frase: this.mascota.obtenerFrase("portada"),
+      });
     } else if (nuevoEstado === ESTADOS.BIENVENIDA) {
       this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.bienvenida);
-      this.mascota.establecerEstado("saludo", { reiniciar: true });
+      this.mascota.montarEn(this.slotsMascota.bienvenida);
+      this.mascota.establecerEstado("talking", {
+        frase: this.mascota.obtenerFrase("bienvenida"),
+        temporalMs: 5500,
+        estadoRetorno: "wave",
+      });
     } else if (nuevoEstado === ESTADOS.TUTORIAL) {
       this.audioMotor.detener();
-      this.mascota.establecerEstado("idle");
+      this.mascota.establecerEstado("idle", { ocultarBurbuja: true });
       this.tutorial.iniciar();
     } else if (nuevoEstado === ESTADOS.SELECCION_TEMATICA) {
       this.audioMotor.detener();
-      this.mascota.establecerEstado("idle");
+      this.mascota.establecerEstado("idle", { ocultarBurbuja: true });
       this.claveTematicaSeleccionada = null;
       this._renderizarTematicas();
     } else if (nuevoEstado === ESTADOS.JUEGO) {
+      const mascotaTema = MASCOTA_POR_TEMATICA[this.claveTematicaActual] || "zorro";
+      this.mascota.cambiarMascota(mascotaTema);
       this.reiniciarTableroTurno();
-      this.mascota.establecerEstado("idle");
+      this.mascota.montarEn(this.slotsMascota.juego);
+      this.mascota.establecerEstado("idle", { ocultarBurbuja: true });
       this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.turno);
     } else if (nuevoEstado === ESTADOS.VICTORIA) {
       this.retosCompletadosEnTematica = Math.max(
@@ -322,16 +363,47 @@ class PictoSecuenciasApp {
         this.indiceEscenarioActual + 1
       );
       this._renderizarVictoria();
-      this.mascota.establecerEstado("celebrar", { reiniciar: true });
+      this.mascota.montarEn(this.slotsMascota.victoria);
+      this.mascota.establecerEstado("happy", {
+        frase: this.mascota.obtenerFrase("victoria"),
+      });
       const escenario = this.obtenerEscenarioActivo();
       this.audioMotor.reproducir("oraciones", escenario.audio_oracion);
       this.celebracion.lanzarConfetiBreve();
     } else if (nuevoEstado === ESTADOS.COMPLETADO_FINAL) {
       this._renderizarCelebracionFinal();
-      this.mascota.establecerEstado("celebrar", { reiniciar: true });
+      this.mascota.montarEn(this.slotsMascota.final);
+      this.mascota.establecerEstado("happy", {
+        frase: this.mascota.obtenerFrase("completado_final"),
+      });
       this.audioMotor.reproducir("ui", catalogoAudiosInterfaz.felicitacion_final);
       this.celebracion.iniciarFestejoFinal();
     }
+  }
+
+  _renderizarSelectorMascotas() {
+    if (!this.selectorMascotas) return;
+    const lista = this.mascota.obtenerListaMascotas();
+    if (lista.length <= 1) {
+      this.selectorMascotas.classList.add("oculto");
+      return;
+    }
+    this.selectorMascotas.classList.remove("oculto");
+    this.selectorMascotas.innerHTML = "";
+    lista.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `btn-mascota-opcion${m.id === this.mascota.mascotaId ? " activa" : ""}`;
+      btn.textContent = m.nombre;
+      btn.addEventListener("click", () => {
+        this.mascota.cambiarMascota(m.id);
+        this.mascota.establecerEstado("wave", {
+          frase: this.mascota.obtenerFrase("portada"),
+        });
+        this._renderizarSelectorMascotas();
+      });
+      this.selectorMascotas.appendChild(btn);
+    });
   }
 
   // =========================================================================
@@ -344,6 +416,8 @@ class PictoSecuenciasApp {
       const conjunto = catalogoEscenarios[clave];
       const esSeleccionada = this.claveTematicaSeleccionada === clave;
       const cantidadRetos = conjunto.lista_escenarios.length;
+      const idMascota = MASCOTA_POR_TEMATICA[clave] || "zorro";
+      const nombreMascota = CATALOGO_MASCOTAS[idMascota]?.nombre || "Zorro Andino";
 
       const card = document.createElement("article");
       card.className = `tarjeta-tematica${esSeleccionada ? " seleccionada" : ""}`;
@@ -356,6 +430,7 @@ class PictoSecuenciasApp {
         </div>
         <h3>${conjunto.titulo}</h3>
         <p>${conjunto.descripcion}</p>
+        <span class="badge-mascota-tema">Acompañante: ${nombreMascota}</span>
         <span class="badge-retos">${cantidadRetos} RETOS DISPONIBLES</span>
         <button class="btn-jugar-tematica" type="button">
           ${esSeleccionada ? "JUGAR AQUÍ" : "SELECCIONAR"}
@@ -403,6 +478,8 @@ class PictoSecuenciasApp {
     this.datosPistaActual = null;
     this.intentosFallidosCasilla = 0;
     this.nivelPistaActual = 0;
+    this.ultimaAccionTutor = ACCION_ESPERAR;
+    this.avisoInactividadMostrado = false;
     this.tarjetaDistractoraBloqueada = null;
     this.btnAyuda.classList.remove("pulsando");
 
@@ -461,6 +538,9 @@ class PictoSecuenciasApp {
     }
 
     this.nivelPistaActual = accion;
+    this.ultimaAccionTutor = accion;
+    this.pistasUsadasSesion += 1;
+    this.avisoInactividadMostrado = false;
     this.mostrarPistaAdaptativa = true;
     this.tiempoUltimaInteraccion = performance.now();
     this.btnAyuda.classList.remove("pulsando");
@@ -478,7 +558,10 @@ class PictoSecuenciasApp {
 
     this._renderizarTablero();
     this._mostrarModalPista();
-    this.mascota.establecerEstado("apoyo", { reiniciar: true });
+    this.mascota.montarEn(this.slotsMascota.pista);
+    this.mascota.establecerEstado("thinking", {
+      frase: this.mascota.obtenerFrase("pista"),
+    });
     this.audioMotor.reproducir("pistas", pista.audio_pregunta);
     return true;
   }
@@ -506,8 +589,10 @@ class PictoSecuenciasApp {
     this.modalPista.classList.add("oculto");
     if (reiniciarTiempo) {
       this.tiempoUltimaInteraccion = performance.now();
+      this.avisoInactividadMostrado = false;
       if (this.estadoActual === ESTADOS.JUEGO) {
-        this.mascota.establecerEstado("idle");
+        this.mascota.montarEn(this.slotsMascota.juego);
+        this.mascota.establecerEstado("idle", { ocultarBurbuja: true });
       }
     }
   }
@@ -551,16 +636,34 @@ class PictoSecuenciasApp {
       return false;
     }
 
+    const estadoAnterior = this.obtenerEstadoDiscreto();
+    const accionPrevia = this.ultimaAccionTutor;
     this.tiempoUltimaInteraccion = performance.now();
+    this.avisoInactividadMostrado = false;
     const casillaDestino = indiceCasilla === null ? this.indiceCasillaActiva : indiceCasilla;
 
     // Intento en casilla distinta a la activa
     if (casillaDestino !== this.indiceCasillaActiva) {
       this.intentosFallidosCasilla += 1;
+      if (this.modoAgente === "qlearning") {
+        this.agenteQLearning.actualizarOnline(
+          estadoAnterior,
+          accionPrevia,
+          false,
+          this.obtenerEstadoDiscreto(),
+          false
+        );
+      }
       this._sacudirCasilla(casillaDestino);
-      this.mascota.establecerEstado("apoyo", { temporalMs: 1800, estadoRetorno: "idle", reiniciar: true });
       const accion = this.consultarAccionTutor(false);
-      this.aplicarIntervencionPedagogica(accion);
+      const mostroPista = this.aplicarIntervencionPedagogica(accion);
+      if (!mostroPista) {
+        this.mascota.establecerEstado("surprised", {
+          frase: this.mascota.obtenerFrase("animo_error"),
+          temporalMs: 2200,
+          estadoRetorno: "idle",
+        });
+      }
       return false;
     }
 
@@ -568,30 +671,66 @@ class PictoSecuenciasApp {
     const objetivoEsperado = escenario.objetivo[this.indiceCasillaActiva];
 
     if (opcionElegida.id === objetivoEsperado.id) {
+      const fueAutonomo = this.intentosFallidosCasilla === 0 && this.nivelPistaActual === 0;
+      if (fueAutonomo) {
+        this.aciertosAutonomosSesion += 1;
+      }
+
       this.casillasColocadas[this.indiceCasillaActiva] = opcionElegida;
       opcionElegida.usada = true;
       this.indiceCasillaActiva += 1;
       this.intentosFallidosCasilla = 0;
       this.nivelPistaActual = 0;
+      this.ultimaAccionTutor = ACCION_ESPERAR;
       this.tarjetaDistractoraBloqueada = null;
 
-      this._renderizarTablero();
-      this.mascota.establecerEstado("celebrar", { temporalMs: 1300, estadoRetorno: "idle", reiniciar: true });
+      const terminado = this.indiceCasillaActiva >= 3;
+      if (this.modoAgente === "qlearning") {
+        this.agenteQLearning.actualizarOnline(
+          estadoAnterior,
+          accionPrevia,
+          true,
+          terminado ? null : this.obtenerEstadoDiscreto(),
+          terminado
+        );
+      }
 
-      if (this.indiceCasillaActiva >= 3) {
+      this._renderizarTablero();
+      this.mascota.establecerEstado("happy", {
+        frase: this.mascota.obtenerFrase("acierto_parcial"),
+        temporalMs: 1700,
+        estadoRetorno: "idle",
+      });
+
+      if (terminado) {
         window.setTimeout(() => {
           if (this.estadoActual === ESTADOS.JUEGO) {
             this.cambiarEstado(ESTADOS.VICTORIA);
           }
-        }, 280);
+        }, 320);
       }
       return true;
     } else {
       this.intentosFallidosCasilla += 1;
+      if (this.modoAgente === "qlearning") {
+        this.agenteQLearning.actualizarOnline(
+          estadoAnterior,
+          accionPrevia,
+          false,
+          this.obtenerEstadoDiscreto(),
+          false
+        );
+      }
       this._sacudirCasilla(casillaDestino);
-      this.mascota.establecerEstado("apoyo", { temporalMs: 1800, estadoRetorno: "idle", reiniciar: true });
       const accion = this.consultarAccionTutor(false);
-      this.aplicarIntervencionPedagogica(accion);
+      const mostroPista = this.aplicarIntervencionPedagogica(accion);
+      if (!mostroPista) {
+        this.mascota.establecerEstado("surprised", {
+          frase: this.mascota.obtenerFrase("animo_error"),
+          temporalMs: 2200,
+          estadoRetorno: "idle",
+        });
+      }
       return false;
     }
   }
@@ -612,6 +751,13 @@ class PictoSecuenciasApp {
 
       const segundos = this.obtenerSegundosInactividad();
       this.btnAyuda.classList.toggle("pulsando", segundos >= SEGUNDOS_ESPERA_AYUDA);
+
+      if (segundos >= SEGUNDOS_ESPERA_AYUDA && !this.avisoInactividadMostrado) {
+        this.avisoInactividadMostrado = true;
+        this.mascota.establecerEstado("sleepy", {
+          frase: this.mascota.obtenerFrase("inactividad"),
+        });
+      }
 
       if (segundos >= SEGUNDOS_UMBRAL_INACTIVIDAD) {
         const accion = this.consultarAccionTutor(false);
@@ -933,6 +1079,21 @@ class PictoSecuenciasApp {
       `;
       this.galeriaFinalPictogramas.appendChild(chip);
     });
+
+    this._actualizarMetricasFinales();
+  }
+
+  _actualizarMetricasFinales() {
+    const resumen = this.agenteQLearning.obtenerResumenAprendizaje();
+    if (this.metricaAutonomos) {
+      this.metricaAutonomos.textContent = String(this.aciertosAutonomosSesion);
+    }
+    if (this.metricaPistas) {
+      this.metricaPistas.textContent = String(this.pistasUsadasSesion);
+    }
+    if (this.metricaAdaptaciones) {
+      this.metricaAdaptaciones.textContent = String(resumen.actualizacionesLocales);
+    }
   }
 }
 
